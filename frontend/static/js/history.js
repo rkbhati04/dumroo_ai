@@ -1,3 +1,4 @@
+import {renderCollaboration} from './collaboration.js';
 import {$,esc,state,current,clock} from './core.js';
 const names={sales:'Sales reconciliation',impersonation:'Impersonation',reviews:'Fake reviews','bad-work':'Bad work'};
 export function runRows(runs,empty){
@@ -14,8 +15,7 @@ export function renderHistory(){
   $('labHistory').innerHTML='<h2>Recent checks</h2>'+runRows(lab,'');
   $('runName').textContent=names[current?.scenario]||'No task selected';
   $('runGoal').textContent=current?(current.scenario==='sales'?current.goal:'Isolated security check'):'Run a task to see its results here.';
-  $('team').innerHTML=current?.jobs.map(j=>'<div class="row"><b>'+esc(j.name)+'</b><span>'+(j.skill==='audit'?'Auditor':'Calculator')+
-    '</span><span class="chip '+j.state+'">'+esc(j.state)+'</span></div>').join('')||'';
+  renderCollaboration(current);
   $('status').hidden=$('activityLabel').hidden=!current;
   $('status').className='chip '+(current?.state||'');
   $('status').textContent=current?.state||'Idle';

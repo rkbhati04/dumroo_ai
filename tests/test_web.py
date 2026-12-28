@@ -26,6 +26,13 @@ def test_web(monkeypatch):
                     break
                 time.sleep(.01)
             assert r['state']=='completed'
+            if mode == 'sales':
+                assert r['lead_name'] == initial['agents'][0]['name']
+                deliveries = {job['skill']: [entry['action'] for entry in r['deliveries']
+                                             if entry['job'] == job['id']]
+                              for job in r['jobs']}
+                assert deliveries['reconcile'][:2] == ['assignment', 'result']
+                assert deliveries['audit'] == ['assignment', 'baseline', 'compare', 'verdict']
         assert c.post('/api/logout').is_success
         account = dict(name='operator',password='demo-only-test',signup=True)
         assert c.post('/api/login',json=account).is_success

@@ -1,10 +1,9 @@
+@import url("./collaboration.css");
 .fields,#attacks{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #compose{max-width:1100px}
 #task{gap:23px}
 #ledger{font:14px/1.7 Consolas,monospace;resize:vertical}
-#pool .row,#team .row{padding:14px 0;border-bottom:1px solid var(--edge)}
-#team .row{justify-content:start;font-size:14px}
-#team .chip{margin-left:auto}
+#pool .row{padding:14px 0;border-bottom:1px solid var(--edge)}
 #runDetail,#runGoal,#team{overflow-wrap:anywhere}
 #runGoal{margin:12px 0}
 #history{max-height:65vh;overflow-y:auto;margin-top:12px}

@@ -242,6 +242,9 @@ def build(path=':memory:', delay=1):
         require(r['owner']==owner,'Private run')
         r['events'] = n.rows('SELECT * FROM events WHERE run=? ORDER BY rowid',run)
         r['jobs'] = n.rows('SELECT jobs.*,agents.name FROM jobs JOIN agents ON agents.id=jobs.agent WHERE run=? ORDER BY jobs.rowid',run)
+        r['lead_name'] = n.one('SELECT name FROM agents WHERE id=?', r['lead'])['name']
+        r['deliveries'] = n.rows("""SELECT d.job, d.action FROM deliveries d
+            JOIN jobs j ON j.id=d.job WHERE j.run=? ORDER BY d.rowid""", run)
         r['report'] = json.loads(r['report']) if r['report'] else None
         r['records'] = json.loads(r['records'])
         return r

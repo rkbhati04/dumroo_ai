@@ -47,3 +47,7 @@ Codex replaced repeated tool lists and trust meters in the directory with shared
 ## Skill descriptions and trust evidence
 
 Codex added plain-language skill descriptions and compact per-skill trust rows. Untested skills show the starting score. Scored skills expand to show supporting metrics. The calculation is unchanged. Eleven targeted tests passed and Chrome checks covered scored and untested profiles.
+
+## Agent collaboration cards
+
+Codex added a run view that groups signed workflow steps by participant. It uses recorded deliveries and status updates. Browser checks covered live assignments, retained work log expansion, hover, mobile layout and cancellation. The test suite passed 45 tests with configuration tests excluded.

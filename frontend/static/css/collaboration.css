@@ -1,0 +1,98 @@
+#collaboration{margin:22px 0 14px}
+.collaborationHeading{margin-bottom:14px}
+#team{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:12px;
+  isolation:isolate;
+  padding:14px;
+  border:1px solid var(--edge);
+  border-radius:16px;
+  background:var(--base);
+}
+.collaborationCard{
+  position:relative;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--edge);
+  border-radius:14px;
+  background:var(--panel);
+  box-shadow:0 6px 14px #05050955;
+  transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.coordinatorCard{
+  grid-column:1 / -1;
+  width:min(100%,360px);
+  justify-self:center;
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--edge));
+  margin-bottom:-24px;
+  z-index:1;
+}
+.collaborationCard:not(.coordinatorCard){margin-top:9px}
+.collaborationCard:hover,.collaborationCard:focus-within{
+  z-index:3;
+  transform:translateY(-4px);
+  border-color:var(--accent);
+  box-shadow:0 10px 22px #05050988;
+}
+.collaborationAgent{
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+.collaborationAgent h4{font-size:14px;margin:0}
+.collaborationAgent small,.collaborationAgent .chip{font-size:11px}
+.collaborationAgent .chip{padding:3px 7px}
+.collaborationAvatar{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  background:var(--soft);
+  color:var(--accent);
+  border-radius:10px;
+  font-weight:650;
+}
+.collaborationWork{font-size:13px;margin:10px 0 0}
+.collaborationCard:hover .collaborationWork,.collaborationCard:focus-within .collaborationWork{color:var(--ink)}
+.agentWork{margin:9px 0 0;border-top:1px solid var(--edge);padding-top:7px}
+.agentWork summary{font-size:12px}
+.agentWork summary span{margin-left:4px;color:var(--muted);font-weight:400}
+.agentWork ol{margin:0;padding-left:19px;display:grid;gap:5px;color:var(--muted);font-size:12px}
+.agentWork p{font-size:12px}
+@media(max-width:1200px){
+  .collaborationAgent{grid-template-columns:auto minmax(0,1fr)}
+  .collaborationAgent .chip{grid-column:2;justify-self:start}
+}
+@media(max-width:620px){
+  #team{grid-template-columns:1fr}
+  .coordinatorCard{width:100%}
+  .collaborationAgent{grid-template-columns:auto minmax(0,1fr) auto}
+  .collaborationAgent .chip{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .collaborationCard{transition:none}
+  .collaborationCard:hover,.collaborationCard:focus-within{transform:none}
+}
+
+.workTool{margin-bottom:8px}
+.collaborationPreview{
+  display:none;
+  position:absolute;
+  inset:auto 8px calc(100% - 2px);
+  pointer-events:none;
+  padding:9px 12px;
+  border:1px solid var(--edge);
+  border-radius:10px;
+  background:var(--soft);
+  box-shadow:0 5px 16px #05050980;
+  font-size:13px;
+}
+.collaborationPreview small,.collaborationPreview p{font-size:12px}
+.collaborationPreview p{margin-top:3px}
+@media(hover:hover){
+  .collaborationCard:hover:not(:has(details[open])) .collaborationPreview{display:block}
+}
+.collaborationCard:has(summary:focus-visible):not(:has(details[open])) .collaborationPreview{display:block}
