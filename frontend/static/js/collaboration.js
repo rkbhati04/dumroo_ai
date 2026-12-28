@@ -9,15 +9,6 @@ const actions={
   request_refunds:'Received a request to itemize refunds',
   refunds:'Submitted a refund breakdown'
 };
-const coordinatorSteps={
-  'Provider skipped':'Looked for an independent specialist team',
-  'Goal interpretation':'Interpreted the task goal',
-  'Signed assignments':'Sent assignments to both specialists',
-  'Report withheld':'Withheld the report pending verification',
-  'Refund breakdown verified':'Verified the refund breakdown',
-  'Reported figure changed':'Compared the reported figure with the previous run',
-  'Totals match':'Confirmed the reported and calculated totals match'
-};
 const statuses={
   open:'Working',running:'Working',pass:'Verified',fail:'Rejected',
   completed:'Completed',cancelled:'Cancelled',failed:'Failed',interrupted:'Interrupted'
@@ -45,22 +36,16 @@ function teamCards(run){
   const planned=run.events.some(event=>event.title.startsWith('Plan · '));
   const active=run.jobs.some(job=>job.state==='open');
   const coordinating=run.state==='running';
-  const leadSteps=['Received the task'];
-  for(const event of run.events){
-    const label=coordinatorSteps[event.title];
-    if(label)leadSteps.push(label+' · '+clock(event.at));
-  }
-  if(run.state==='completed'&&run.report)leadSteps.push('Published the report');
   const cards=new Map([[run.lead,{
     id:run.lead,name:run.lead_name||'Coordinator',role:'Coordinator',status:run.state,
     work:coordinating?(active?'Monitoring specialist assignments':planned?'Finding eligible specialists':'Interpreting the task goal'):statuses[run.state],
     tool:active?'Assignment coordination':planned?'Specialist discovery':'Goal classifier',
-    steps:leadSteps,lead:true
+    steps:[],events:[],lead:true
   }]]);
   const attempts=new Map();
   for(const job of run.jobs){
     const delivered=deliveries.get(job.id)||[];
-    const card=cards.get(job.agent)||{id:job.agent,name:job.name,steps:[]};
+    const card=cards.get(job.agent)||{id:job.agent,name:job.name,steps:[],events:[]};
     const attempt=(attempts.get(job.skill)||0)+1;
     attempts.set(job.skill,attempt);
     card.role=job.skill==='audit'?'Auditor':'Reconciler';
@@ -75,20 +60,43 @@ function teamCards(run){
     if(job.state!=='open')card.steps.push(prefix+(statuses[job.state]||job.state));
     cards.set(job.agent,card);
   }
+  // Assignments are recorded in pairs. Use their role and attempt to distinguish
+  // participants even when agents share a display name.
+  const workers=run.jobs.filter(job=>job.skill==='reconcile');
+  const auditors=run.jobs.filter(job=>job.skill==='audit');
+  let attempt=-1;
+  for(const event of run.events){
+    if(event.title==='Signed assignments')attempt++;
+    const worker=workers[attempt];
+    const auditor=auditors[attempt];
+    let actor=run.lead;
+    if(auditor&&(event.title==='Independent baseline'||event.title==='Pending entries checked'||
+       (event.title===auditor.name+' · trust'&&event.detail.startsWith('audit ')))){
+      actor=auditor.agent;
+    }else if(worker&&(event.title===worker.name+' submitted'||
+       (event.title===worker.name+' · trust'&&event.detail.startsWith('reconcile ')))){
+      actor=worker.agent;
+    }
+    cards.get(actor).events.push(event);
+  }
   return [...cards.values()];
 }
 
 function cardMarkup(card){
   const name=esc(card.name);
+  const count=card.steps.length+card.events.length;
   return '<article class="collaborationCard'+(card.lead?' coordinatorCard':'')+'" data-participant="'+esc(card.id)+'">'+
-    '<div class="collaborationAgent"><span class="collaborationAvatar" aria-hidden="true">'+esc(Array.from(card.name)[0]||'?')+'</span>'+
-    '<div><h4>'+name+'</h4><small>'+esc(card.role)+'</small></div>'+
-    '<span class="chip '+esc(card.status)+'">'+esc(statuses[card.status]||card.status)+'</span></div>'+
-    '<p class="collaborationWork">'+esc(card.work)+'</p>'+
-    '<details class="agentWork"><summary>Work log <span>'+card.steps.length+'</span></summary><p class="workTool">Tool · '+esc(card.tool)+'</p>'+
-    (card.steps.length?'<ol>'+card.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>':'<p>No recorded steps yet.</p>')+
-    '</details><div class="collaborationPreview" aria-hidden="true"><small>Tool</small><b>'+esc(card.tool)+'</b>'+
-    (card.steps.length?'<p>'+esc(card.steps.at(-1))+'</p>':'')+'</div></article>';
+    '<details class="agentWork"><summary class="collaborationAgent">'+
+    '<span class="collaborationAvatar" aria-hidden="true">'+esc(Array.from(card.name)[0]||'?')+'</span>'+
+    '<span><strong>'+name+'</strong><small>'+esc(card.role)+'</small></span>'+
+    '<span class="chip '+esc(card.status)+'">'+esc(statuses[card.status]||card.status)+'</span>'+
+    '<span class="cardChevron" aria-hidden="true"></span></summary>'+
+    '<div class="collaborationLog"><h4>Work log <small>'+count+'</small></h4>'+
+    (card.steps.length?'<ol>'+card.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>':'')+
+    (card.events.length?'<ul>'+card.events.map(event=>'<li><div><strong>'+esc(event.title)+'</strong>'+
+      '<time>'+clock(event.at)+'</time></div><p>'+esc(event.detail)+'</p></li>').join('')+'</ul>':'')+
+    (!count?'<p>No recorded steps yet.</p>':'')+'</div></details>'+
+    '<div class="collaborationPreview"><p>'+esc(card.work)+'</p><small>'+esc(card.tool)+'</small></div></article>';
 }
 
 export function renderCollaboration(run){
@@ -106,8 +114,8 @@ export function renderCollaboration(run){
     team.replaceChildren();
     team.dataset.run=run.id;
   }
-  const existing=new Map([...team.children].map(el=>[el.dataset.participant,el]));
-  for(const card of cards){
+  const existing=new Map([...team.querySelectorAll('[data-participant]')].map(el=>[el.dataset.participant,el]));
+  for(const [index,card] of cards.entries()){
     const old=existing.get(card.id);
     const markup=cardMarkup(card);
     if(old?.markup===markup)continue;
@@ -121,7 +129,13 @@ export function renderCollaboration(run){
       old.replaceWith(next);
       if(focused)next.querySelector('summary').focus({preventScroll:true});
     }else{
-      team.append(next);
+      const stackIndex=Math.floor(index/4);
+      if(!team.children[stackIndex]){
+        const stack=document.createElement('div');
+        stack.className='collaborationStack';
+        team.append(stack);
+      }
+      team.children[stackIndex].append(next);
     }
   }
 }

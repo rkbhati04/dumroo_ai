@@ -1,98 +1,143 @@
-#collaboration{margin:22px 0 14px}
-.collaborationHeading{margin-bottom:14px}
+#collaboration{margin:24px 0}
+.collaborationHeading{margin-bottom:18px}
 #team{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
   align-items:start;
-  gap:12px;
-  isolation:isolate;
-  padding:14px;
-  border:1px solid var(--edge);
-  border-radius:16px;
-  background:var(--base);
 }
+.collaborationStack{
+  --indent:8px;
+  --header-height:60px;
+  --preview-height:66px;
+  display:flex;
+  flex-direction:column;
+  isolation:isolate;
+  min-width:0;
+  padding:8px 0 0;
+}
+.collaborationStack:only-child{grid-column:1/-1;width:min(100%,690px)}
 .collaborationCard{
   position:relative;
+  pointer-events:none;
   min-width:0;
-  padding:12px;
+  padding-bottom:var(--preview-height);
   border:1px solid var(--edge);
-  border-radius:14px;
+  border-radius:15px;
   background:var(--panel);
-  box-shadow:0 6px 14px #05050955;
-  transition:transform .16s,border-color .16s,box-shadow .16s;
+  box-shadow:0 7px 18px #05050965;
+  transition:transform .18s ease,border-color .18s;
 }
-.coordinatorCard{
-  grid-column:1 / -1;
-  width:min(100%,360px);
-  justify-self:center;
-  border-color:color-mix(in srgb,var(--accent) 40%,var(--edge));
-  margin-bottom:-24px;
-  z-index:1;
+.collaborationCard:nth-child(2){margin-inline-start:var(--indent)}
+.collaborationCard:nth-child(3){margin-inline-start:calc(var(--indent) * 2)}
+.collaborationCard:nth-child(4){margin-inline-start:calc(var(--indent) * 3)}
+.collaborationCard:not(:last-child):not(:has(details[open])){
+  margin-bottom:calc(-1 * var(--preview-height));
 }
-.collaborationCard:not(.coordinatorCard){margin-top:9px}
-.collaborationCard:hover,.collaborationCard:focus-within{
-  z-index:3;
-  transform:translateY(-4px);
+.coordinatorCard{border-color:color-mix(in srgb,var(--accent) 45%,var(--edge))}
+.collaborationCard:has(summary:focus-visible),.collaborationCard:has(details[open]){
+  z-index:2;
   border-color:var(--accent);
-  box-shadow:0 10px 22px #05050988;
 }
-.collaborationAgent{
+.collaborationCard:has(summary:focus-visible){transform:translateY(-6px)}
+@media(hover:hover){
+  .collaborationCard:hover{
+    z-index:3;
+    transform:translateY(-6px);
+    border-color:var(--accent);
+  }
+}
+.agentWork{margin:0}
+.agentWork .collaborationAgent{
+  pointer-events:auto;
   display:grid;
-  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-columns:auto minmax(0,1fr) auto auto;
   align-items:center;
-  gap:8px;
+  gap:9px;
+  height:var(--header-height);
+  padding:7px 12px;
+  margin:0;
+  border-radius:14px;
+  color:var(--ink);
+  list-style:none;
 }
-.collaborationAgent h4{font-size:14px;margin:0}
+.collaborationAgent::-webkit-details-marker{display:none}
+.collaborationAgent strong{
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
 .collaborationAgent small,.collaborationAgent .chip{font-size:11px}
-.collaborationAgent .chip{padding:3px 7px}
 .collaborationAvatar{
   display:grid;
   place-items:center;
-  width:32px;
-  height:32px;
+  width:34px;
+  height:34px;
+  border-radius:10px;
   background:var(--soft);
   color:var(--accent);
-  border-radius:10px;
-  font-weight:650;
 }
-.collaborationWork{font-size:13px;margin:10px 0 0}
-.collaborationCard:hover .collaborationWork,.collaborationCard:focus-within .collaborationWork{color:var(--ink)}
-.agentWork{margin:9px 0 0;border-top:1px solid var(--edge);padding-top:7px}
-.agentWork summary{font-size:12px}
-.agentWork summary span{margin-left:4px;color:var(--muted);font-weight:400}
-.agentWork ol{margin:0;padding-left:19px;display:grid;gap:5px;color:var(--muted);font-size:12px}
-.agentWork p{font-size:12px}
-@media(max-width:1200px){
-  .collaborationAgent{grid-template-columns:auto minmax(0,1fr)}
-  .collaborationAgent .chip{grid-column:2;justify-self:start}
+.cardChevron{
+  width:7px;height:7px;
+  border:solid var(--muted);
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);
 }
-@media(max-width:620px){
-  #team{grid-template-columns:1fr}
-  .coordinatorCard{width:100%}
-  .collaborationAgent{grid-template-columns:auto minmax(0,1fr) auto}
-  .collaborationAgent .chip{grid-column:auto}
-}
-@media(prefers-reduced-motion:reduce){
-  .collaborationCard{transition:none}
-  .collaborationCard:hover,.collaborationCard:focus-within{transform:none}
-}
-
-.workTool{margin-bottom:8px}
+.agentWork[open] .cardChevron{transform:rotate(225deg)}
 .collaborationPreview{
-  display:none;
   position:absolute;
-  inset:auto 8px calc(100% - 2px);
-  pointer-events:none;
-  padding:9px 12px;
-  border:1px solid var(--edge);
-  border-radius:10px;
+  bottom:0;
+  inset-inline:0;
+  height:var(--preview-height);
+  padding:10px 14px;
+  border-top:1px solid var(--edge);
+  border-radius:0 0 14px 14px;
   background:var(--soft);
-  box-shadow:0 5px 16px #05050980;
   font-size:13px;
 }
-.collaborationPreview small,.collaborationPreview p{font-size:12px}
-.collaborationPreview p{margin-top:3px}
-@media(hover:hover){
-  .collaborationCard:hover:not(:has(details[open])) .collaborationPreview{display:block}
+.collaborationPreview small{font-size:12px}
+.collaborationLog{pointer-events:auto;padding:0 14px 14px;font-size:13px}
+.collaborationLog h4{margin:4px 0 8px;font-size:13px}
+.collaborationLog h4 small{display:inline;margin-left:6px}
+.collaborationLog ol{padding-left:20px;color:var(--muted)}
+.collaborationLog ul{list-style:none;padding:0;margin:10px 0 0}
+.collaborationLog ul li{border-top:1px solid var(--edge);padding:8px 0}
+.collaborationLog li div{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.collaborationLog time{flex-shrink:0;color:var(--muted);font-size:11px}
+.collaborationLog p{overflow-wrap:anywhere}
+@media(max-width:760px){
+  #team{grid-template-columns:minmax(0,1fr);gap:18px}
+  .collaborationStack{--indent:5px}
 }
-.collaborationCard:has(summary:focus-visible):not(:has(details[open])) .collaborationPreview{display:block}
+@media(prefers-reduced-motion:reduce){
+  .collaborationCard,.collaborationCard:hover,.collaborationCard:has(summary:focus-visible){transition:none;transform:none}
+}
+
+.collaborationCard:not(:last-child):has(summary:focus-visible):not(:has(details[open])){
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+.collaborationCard:not(:last-child):has(summary:focus-visible):not(:has(details[open])) summary{
+  background:var(--panel);
+  outline:1px solid var(--accent);
+}
+.collaborationCard:not(:last-child):has(summary:focus-visible):not(:has(details[open])) .collaborationPreview{
+  inset-inline-start:53%;
+  border-radius:0 0 14px 14px;
+}
+@media(hover:hover){
+  .collaborationCard:not(:last-child):hover:not(:has(details[open])){
+    background:transparent;
+    border-color:transparent;
+    box-shadow:none;
+  }
+  .collaborationCard:not(:last-child):hover:not(:has(details[open])) summary{
+    background:var(--panel);
+    outline:1px solid var(--accent);
+  }
+  .collaborationCard:not(:last-child):hover:not(:has(details[open])) .collaborationPreview{
+    inset-inline-start:53%;
+  }
+}

@@ -51,3 +51,7 @@ Codex added plain-language skill descriptions and compact per-skill trust rows. 
 ## Agent collaboration cards
 
 Codex added a run view that groups signed workflow steps by participant. It uses recorded deliveries and status updates. Browser checks covered live assignments, retained work log expansion, hover, mobile layout and cancellation. The test suite passed 45 tests with configuration tests excluded.
+
+## Agent card stacks
+
+Codex moved the run timeline into participant work logs and grouped cards into stacks of up to four. Run-wide events sit with the coordinator and specialist outcomes sit with the relevant assignment.

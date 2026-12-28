@@ -1,17 +1,16 @@
-<section id="runs" class="split" hidden>
- <section class="panel" id="runDetail">
- <div class="row"><h2 id="runName">Task details</h2><span class="chip" id="status"></span></div>
- <p id="runGoal"></p>
- <div id="result"></div>
- <section id="collaboration" aria-labelledby="collaborationLabel" hidden>
-  <div class="row collaborationHeading">
-   <h3 id="collaborationLabel">Agent collaboration</h3>
-   <small id="participantCount"></small>
-  </div>
-  <div id="team"></div>
+<section id="runs" hidden>
+ <section id="runDetail" aria-labelledby="runName">
+  <div class="row"><h2 id="runName">Task details</h2><span class="chip" id="status"></span></div>
+  <p id="runGoal"></p>
+  <section id="collaboration" aria-labelledby="collaborationLabel" hidden>
+   <div class="row collaborationHeading">
+    <h3 id="collaborationLabel">Agent collaboration</h3>
+    <small id="participantCount"></small>
+   </div>
+   <div id="team"></div>
+  </section>
+  <div id="result"></div>
+  <div id="evidence" hidden></div>
  </section>
- <div id="evidence" hidden></div>
- <h3 id="activityLabel">Activity</h3>
- <div id="feed" aria-live="polite"></div></section>
- <aside class="panel"><h2>Recent runs</h2><div id="history"></div></aside>
+ <details class="recentRuns"><summary>Recent runs</summary><div id="history"></div></details>
 </section>

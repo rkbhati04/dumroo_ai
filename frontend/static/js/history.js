@@ -1,5 +1,5 @@
 import {renderCollaboration} from './collaboration.js';
-import {$,esc,state,current,clock} from './core.js';
+import {$,esc,state,current} from './core.js';
 const names={sales:'Sales reconciliation',impersonation:'Impersonation',reviews:'Fake reviews','bad-work':'Bad work'};
 export function runRows(runs,empty){
   if(!runs.length)return '<p class="empty">'+empty+'</p>';
@@ -16,19 +16,9 @@ export function renderHistory(){
   $('runName').textContent=names[current?.scenario]||'No task selected';
   $('runGoal').textContent=current?(current.scenario==='sales'?current.goal:'Isolated security check'):'Run a task to see its results here.';
   renderCollaboration(current);
-  $('status').hidden=$('activityLabel').hidden=!current;
+  $('status').hidden=!current;
   $('status').className='chip '+(current?.state||'');
   $('status').textContent=current?.state||'Idle';
-  const feed=$('feed');
-  const expanded=new Set([...feed.querySelectorAll('details[open]')].map(el=>el.firstChild.textContent));
-  const sameRun=feed.dataset.run===current?.id;
-  feed.dataset.run=current?.id||'';
-  feed.innerHTML=current?[...current.events].reverse().map(e=>'<details class="entry '+e.kind+'"><summary><time>'+clock(e.at)+'</time>'+esc(e.title)+'</summary><p>'+esc(e.detail)+'</p></details>').join(''):
-    '';
-  if(sameRun)for(const item of feed.querySelectorAll('details')){
-    item.open=expanded.has(item.firstChild.textContent);
-  }
-  if(current&&['failed','cancelled'].includes(current.state)&&feed.firstElementChild)feed.firstElementChild.open=true;
   const result=current?.report;
   $('result').innerHTML=result?(result.net!==undefined?'<small>Verified net sales</small><strong>₹'+result.net.toLocaleString('en-IN')+'</strong>':'')+esc(result.summary):'';
   if(result?.details) {
