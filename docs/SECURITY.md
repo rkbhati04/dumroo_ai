@@ -4,7 +4,7 @@ Relay trusts its registry, operator, task store and deterministic verifier. Agen
 
 ## Three required attack demonstrations
 
-Each scenario has an independent entry point, known starting state and visible before/after evidence. See [independent commands](../README.md#verify-and-reproduce).
+Each scenario has an independent entry point, known starting state and visible before/after evidence. See [independent commands](../README.md#run-each-attack-from-the-terminal).
 
 | Scenario | Controlled input | Expected response | Expected reputation |
 | --- | --- | --- | --- |

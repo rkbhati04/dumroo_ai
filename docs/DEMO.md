@@ -9,6 +9,8 @@
 
 ## Original feature
 
-Trust replay answers a question that a final score alone cannot answer. Would the same candidates rank differently given this new evidence? It holds current availability and load fixed and compares the provider's previous and updated scores. It is a comparison under the displayed conditions, not a claim that availability was identical on both attempts.
+**Where the idea came from:** A final score alone didn't make it obvious whether a verified failure actually changed who the coordinator would pick next under the same conditions.
+
+Trust replay answers that question directly. It holds current availability and load fixed and compares the provider's previous and updated scores. It is a comparison under the displayed conditions, not a claim that availability was identical on both attempts.
 
 For the finalist change, adjust the refund fixture in the interface or add a test covering a new ledger case. Re-run the relevant tests before demonstrating.

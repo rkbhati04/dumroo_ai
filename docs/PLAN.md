@@ -1,55 +1,53 @@
-﻿# Relay · Remaining work in execution order
+﻿# Relay · Project Plan
 
-**Development update** — See [handoff](../HANDOFF.md) for current results. Pair search, credit limits, bounded actions, private history, discrepancy decisions and Stop targeting are implemented. The schedule below records the original plan.
+> **Status:** Initial build plan (completed). Pair selection, repeat-credit limits, bounded actions, private history, discrepancy decisions, run-specific Stop controls, the demo video, and the one-page submission PDF are implemented in the current release. See [README](../README.md) and [security](SECURITY.md) for current results.
 
-**28 December 2026 · IST** — The supplied brief lists 7 PM today as the final cutoff. The original screenshot implies a 3 PM early bonus cutoff. Verify both in the portal on return. The 29th would be after the listed deadline. This is a plan for the next session. Nothing is scheduled.
+**Goal** — Build a managed network where a coordinator selects a valid independent team, adapts when evidence changes, and explains its decisions, while keeping the three-agent sales ledger task verifiable and interruptible.
 
-**Goal** — Show a coordinator selecting a valid team, acting differently when evidence changes and explaining the decision. Keep the current three-agent ledger demo runnable throughout. The [development review](DEVELOPMENT_REPORT.md) records the baseline.
+## Execution order
 
-## Before adding autonomy
+### 1. Core foundation and baseline verification
 
-| Order | Budget | Action | Completion check |
-| --- | --- | --- | --- |
-| 1 | 15 min | Confirm portal time and problem selection. Run the 17 existing tests, start the app and confirm offline mode. Check whether a local model is available. | Record baseline, remaining time and model availability. |
-| 2 | 45 min | Fix Level 3 team selection. Try providers in ranked order until an independent eligible auditor is available. Log why each skipped pair failed. | Reproduce Finding A. The second provider succeeds. Without any valid pair the run fails safely. |
-| 3 | 45 min | Decide a repeat-credit policy. Proposed starting rule gives one scored outcome per requester, agent, skill and identical ledger version for successful repeats. Keep all attempts visible. Define how corrections and failures affect scoring before coding. | Repeat the same success three times without three gains. Changed work can earn credit. Failed work remains visible. Show two eligible peers switching order after verified failure with availability unchanged and no exclusion. |
+| Order | Focus | Completion check |
+| --- | --- | --- |
+| 1 | Verify requirements, offline mode, and baseline test suite | Reproducible local setup and passing baseline tests |
+| 2 | Fix team discovery (pair selection) | Iterate ranked providers until an independent eligible auditor is available; log skipped pairs and fail safely when none exist |
+| 3 | Define repeat-credit policy | Count equivalent successes once per requesting owner and ledger version within a cap; keep all attempts visible and verify ranking shifts after a failure |
 
-## Focused autonomy work
+### 2. Bounded autonomy and evidence
 
-| Order | Budget | Action | Completion check |
-| --- | --- | --- | --- |
-| 4 | 30 min | Define typed task, proposed action, tool input, tool result and memory records. Reuse existing run, assignment and input version IDs. | Walk through a clean ledger, a discrepancy and an unsupported goal. Each has a valid next action or a safe refusal. |
-| 5 | 45 min | Implement a service-side action resolver. Validate role, approved tool, recipient, task state and input version. Bound retries, steps and model calls. | Invalid, unauthorized and cancelled actions never execute. Models cannot set scores or skip verification. |
-| 6 | 30 min | Retrieve a small number of private, task-relevant verified outcomes. Separate working context from durable history. | Prior evidence can inform a follow-up decision. A second owner cannot retrieve it. Repeated jobs do not create extra trust. |
-| 7 | 60 min | Connect the coordinator to the allowed actions. Let it choose a useful next step based on evidence, such as requesting a refund breakdown when a discrepancy is detected. Keep independent auditing mandatory. | Matching and mismatched totals produce different traces. Test unsupported actions, timeout and offline fallback. Label the actual reasoning mode. Only claim live model use if verified. |
+| Order | Focus | Completion check |
+| --- | --- | --- |
+| 4 | Typed task, action, tool, and memory records | Clean ledger, discrepancy, and unsupported goals each map to a valid next step or safe refusal |
+| 5 | Service-side action resolver | Enforce role, approved tool, recipient, task state, and input version; models cannot set scores or skip verification |
+| 6 | Scoped verified memory retrieval | Prior verified outcomes inform follow-up decisions without crossing owner boundaries or inflating trust |
+| 7 | Coordinator decision branching | Matching and mismatched totals produce distinct traces; unsupported actions, timeouts, and offline fallback are handled explicitly |
 
-## Operator experience and delivery
+### 3. Human control and final delivery
 
-| Order | Budget | Action | Completion check |
-| --- | --- | --- | --- |
-| 8 | 30 min | Label the active Stop target when viewing older runs. Distinguish available peers from assignments. Display concise decision reasons and evidence. | Stop the active run from a historical view and verify no late score. |
-| 9 | 45 min | Run the full suite, fresh setup, browser workflow and all three attacks. Check the changed refund and restart behavior. | Save actual results including any failure. Confirm no regression in the original demo. |
-| 10 | 60 min | Update README, attack report and AI log. Produce the required one-page summary and short demo recording. Rehearse a live change. Inspect outgoing files locally. | User handles all Git changes and portal submission. Verify pushed code and portal receipt before cutoff. |
+| Order | Focus | Completion check |
+| --- | --- | --- |
+| 8 | Clear operator controls | Label the active Stop target by run ID, distinguish available peers from active assignments, and display concise decision reasons |
+| 9 | Full verification | Passing automated suite, browser workflow checks, all three attack scenarios, changed-input test, and restart behavior |
+| 10 | Documentation and submission | Finalized README, attack outcomes, one-page summary, captioned demo video, and [AI assistance log](AI_LOG.md) |
 
-**Time budget** — 6 h 45 min of estimated work plus at least 1 h for interruptions and delivery. Start by 7:15 AM for the early target or 11:15 AM for the final cutoff under these estimates. Recalculate on return.
+## Priorities if scope had to narrow
 
-**If time shrinks** — Preserve steps 1–3, the stop-target fix, verification and submission. Reduce new autonomy to one safe decision branch using the existing runtime. Defer live model integration, broader tool support, semantic search, multiple domains and expanded graph history. Begin final checks at least two hours before the chosen cutoff. Never remove the three attacks, independent verification or cancellation to fit another feature.
+- Preserve discovery, independent auditing, all three attack scenarios, cancellation, and verification before adding optional features.
+- Defer live external model calls, broader tool catalogs, semantic search, multiple task domains, and external agent connectors until the core network is verified.
 
 ## Demo sequence
 
-1. Show owner, permissions and competing peers. Submit the synthetic goal.
-2. Explain the selected partner and show three contributions reaching a checked result.
-3. Run each attack. Show the attempt, response and reputation effect.
-4. Repeat discovery after a failure. Show why the selection changes.
-5. Stop an active run and show how late work is handled.
+1. Show agent owner, approved tools, and competing peers, then submit a synthetic sales goal.
+2. Explain the selected independent pair and trace all three contributions to the checked result.
+3. Run each attack scenario and show the attempt, response, and reputation effect for both attacker and target.
+4. Show how a verified failure changes ranking through **Trust replay**.
+5. Cancel an active run with **Stop** and verify that late work cannot update reputation.
 
-## Submission checklist
+## Completion checklist
 
-- [ ] Confirm the selected portal problem and remaining time.
-- [ ] Verify working code from a clean setup with documented commands.
-- [ ] Include independent instructions for all attacks and a short demo.
-- [ ] Fit design, actual attack results, limits, omissions and [AI log](AI_LOG.md) into one page.
-- [ ] Remove secrets and real data from every submission artifact.
-- [ ] Rehearse a live change such as adding a skill or adjusting a ranking rule.
-- [ ] Confirm authorized code push and portal submission before the deadline. Only code pushed by the event end counts according to the screenshot.
-
+- [x] Working code with documented local setup and terminal commands.
+- [x] Independent UI and terminal instructions for all three attacks.
+- [x] Short captioned demo showing teamwork, all three attacks, and human control.
+- [x] One-page summary covering design, attack outcomes, scope limits, and AI use.
+- [x] Synthetic data only — no secrets, passwords, or API keys in the repository.

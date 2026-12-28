@@ -96,7 +96,7 @@ Gemini requires a server-side key and explicit sales-run opt-in. Each generateCo
 
 ## Directory and guardrails
 
-The standalone [directory router](DIRECTORY.md) includes paginated search and operator-scoped collaboration summaries. The directory pages through API results while the graph uses the authorized state snapshot. The [API limits](SECURITY.md) and [Gemini limits](GATEWAY.md) are per process. The resolver checks evidence order across the two assignments. The [trust policy](TRUST.md) groups equivalent sales by requester owner for credit and preserves exact versions for signed messages. See the handoff for automated and browser checks.
+The standalone [directory router](DIRECTORY.md) includes paginated search and operator-scoped collaboration summaries. The directory pages through API results while the graph uses the authorized state snapshot. The [API limits](SECURITY.md) and [Gemini limits](GATEWAY.md) are per process. The resolver checks evidence order across the two assignments. The [trust policy](TRUST.md) groups equivalent sales by requester owner for credit and preserves exact versions for signed messages. See [security](SECURITY.md) for automated checks and [demo](DEMO.md) for the browser walkthrough.
 
 ## Browser workspace
 
@@ -104,6 +104,6 @@ The Jinja shell in frontend/index.html includes separate views for login, overvi
 
 ## Source layout
 
-Start at [server.py](../server.py). It reads allowlisted model settings from the root .env through [config.py](../backend/config.py), claims the loopback port, then opens the existing SQLite file. The HTTP service serves only frontend/static as public assets. Jinja views live in frontend/views. See the [source map](../README.md#find-the-code) for links by feature.
+Start at [server.py](../server.py). It reads allowlisted model settings from the root .env through [config.py](../backend/config.py), claims the loopback port, then opens the existing SQLite file. The HTTP service serves only frontend/static as public assets. Jinja views live in frontend/views. See [README](../README.md) for setup, commands and overview.
 
 [Network](../backend/database.py) owns the connection. Identity, memory and messaging share that connection so task outcomes and memory writes remain transactional. [Memory](../backend/memory.py) handles notes and retrieval of the last verified outcome. [Messaging](../backend/messaging.py) handles signed envelopes and the private inbox. The [engine](../backend/engine.py) coordinates task exchanges between the roles in backend/agents. The SQLite schema and database location are unchanged.

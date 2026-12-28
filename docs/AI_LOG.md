@@ -3,9 +3,9 @@
 | Stage | AI contribution | Review and evidence |
 | --- | --- | --- |
 | Brief comparison | ChatGPT compared the requirements, scoring criteria and scope of the three hackathon briefs | [Requirements](REQUIREMENTS.md) |
-| Technical concepts | ChatGPT explained discovery, identity verification and work validation | [Context](../CONTEXT.md) |
+| Technical concepts | ChatGPT explained discovery, identity verification and work validation | [Architecture](ARCHITECTURE.md) |
 | Design | Codex drafted the ledger task, score, test cases and architecture | [Architecture](ARCHITECTURE.md) |
-| Development | Codex wrote the Python service, classifier, agent tools, dashboard, tests and documentation | Local automated and browser checks described in [handoff](../HANDOFF.md) |
+| Development | Codex wrote the Python service, classifier, agent tools, dashboard, tests and documentation | Local automated and browser checks recorded in [security](SECURITY.md) and [README](../README.md) |
 | Corrections | A test imported the denial exception from the wrong module. Printing rupee and arrow symbols failed in a Windows console. An API test initially ran the task too fast to interrupt reliably. | Fixed the import, escaped console-only output and extended the test execution window. A separate test stops work after assignments open. All 17 tests passed. |
 
 The service also checks an auditor's verdict against the original records. A second agent can make mistakes. The optional model adapter has a mocked test only. No hosted model was used for runtime verification.

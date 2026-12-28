@@ -1,9 +1,11 @@
 # Relay development review
-**28 December 2026 · Dumroo Problem 2 · Local implementation**
+**28 December 2026 · Dumroo Problem 2 · Historical snapshot (superseded by final release)**
 
-Relay can demonstrate a complete sales reconciliation with three registered agents, reject all three supplied attack scenarios and stop an active run. **The main outstanding issue is partner selection.** A valid team can be available and the service can still report that no team exists. Repeating a familiar task also earns the same credit as new work.
+> **Note:** This review records an earlier mid-build checkpoint (17 tests passing). Both findings described below (**Finding A: missed team** and **Finding B: repeat credit**), along with multi-skill grants and run-ID Stop targeting, have since been **fixed**. See [README](../README.md), [trust](TRUST.md) and [security](SECURITY.md) for current behavior and the 49-test suite (`python -m pytest -q --ignore=tests/test_config.py`).
 
-This report compares the [hackathon requirements](REQUIREMENTS.md), [managed-network scope](../CONTEXT.md) and five-level plan with the current code. The brief asks for one real task. More domains and third-party runtimes are future work. The broader product expectations are assessed separately below.
+Relay can demonstrate a complete sales reconciliation with three registered agents, reject all three supplied attack scenarios and stop an active run. **At this checkpoint, the main outstanding issue was partner selection.** A valid team could be available and the service could still report that no team existed. Repeating a familiar task also earned the same credit as new work.
+
+This report compares the [hackathon requirements](REQUIREMENTS.md), agreed managed-network scope and five-level plan with that earlier checkpoint. The brief asks for one real task. More domains and third-party runtimes are future work. The broader product expectations are assessed separately below.
 
 | Level | Demonstrated today | Remaining gap | Assessment |
 | --- | --- | --- | --- |
@@ -37,7 +39,7 @@ Each run creates separate lab identities. The following results were reproduced 
 
 **Important demo distinction.** The lab makes Backup unavailable initially, then enables it for the retry. The failed provider is also excluded. The retry proves recovery under those conditions. It does not isolate reputation as the sole cause of the switch. The replay compares scores while holding the displayed candidate pool fixed.
 
-Evidence — [scenario setup](../backend/engine.py), [assignment verification](../backend/checks.py), [attack tests](../tests/test_checks.py), [standalone commands](../README.md#verify-and-reproduce).
+Evidence — [scenario setup](../backend/engine.py), [assignment verification](../backend/checks.py), [attack tests](../tests/test_checks.py), [standalone commands](../README.md#run-each-attack-from-the-terminal).
 
 ## Level 3 · Trust and intelligent discovery
 
@@ -92,7 +94,7 @@ Evidence — [dashboard](../frontend/static/js/ui.js), [stop API](../backend/api
 
 - **Rerun for this report** — `python -m pytest -q --tb=short` returned **17 passed in 6.48 seconds**. `node --check frontend/static/js/ui.js` passed syntax validation. Tests cover six files including four parameterized scenarios.
 - **Additional review checks** — Fresh in-memory engines ran the ordinary sale, audit goal, each attack and both Level 3 findings above. The two findings are manual reproductions outside the 17-test suite.
-- **Earlier evidence** — The [handoff](../HANDOFF.md) records Chrome checks for creation, cancellation, sales, attacks and 390-pixel layout. These browser checks were not rerun for this report.
+- **Earlier evidence** — Earlier local logs recorded Chrome checks for creation, cancellation, sales, attacks and 390-pixel layout. These browser checks were not rerun for this report.
 - **Unverified** — Live local LLM behavior, clean-machine installation and large multi-user workloads. No new external calls, Git changes or application changes were needed for this report.
 
 ## Priorities before judging
