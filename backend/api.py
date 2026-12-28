@@ -3,7 +3,6 @@ import json
 import secrets
 import time
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Request, Response, Depends, HTTPException
@@ -18,9 +17,10 @@ from .checks import fixture
 from .engine import Engine
 from .directory import directory_router
 from .limits import BodyLimit, RequestBudgets
-from .store import OPTIONS, Refused, require
+from .agents.tools import OPTIONS
+from .common import Refused, require
+from .config import FRONTEND
 
-WEB = Path(__file__).resolve().parent.parent / 'web'
 
 
 class Login(BaseModel, extra='forbid'):
@@ -93,8 +93,8 @@ def build(path=':memory:', delay=1):
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(BodyLimit)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','testserver'])
-    templates = Jinja2Templates(directory=str(WEB))
-    app.mount('/static', StaticFiles(directory=WEB/'static'), name='static')
+    templates = Jinja2Templates(directory=str(FRONTEND))
+    app.mount('/static', StaticFiles(directory=FRONTEND/'static'), name='static')
 
     @app.middleware('http')
     async def local_request(request: Request, call_next):
@@ -247,4 +247,3 @@ def build(path=':memory:', delay=1):
         return r
 
     return app
-

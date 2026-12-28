@@ -1,6 +1,6 @@
 """Independent service checks. Never accept a rating supplied by an agent."""
 import hashlib
-from .store import canonical, require
+from .common import canonical, require
 
 
 def fixture(refund=300):

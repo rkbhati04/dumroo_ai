@@ -5,9 +5,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from mesh import agents, limits
-from mesh.api import build
-from mesh.runtime import Decisions
+from backend import gateway as model_gateway, limits
+from backend.api import build
+from backend.runtime import Decisions
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def clock(monkeypatch):
     now = SimpleNamespace(seconds=1000)
     fake = SimpleNamespace(monotonic=lambda: now.seconds)
     monkeypatch.setattr(limits, 'time', fake)
-    monkeypatch.setattr(agents, 'time', fake)
+    monkeypatch.setattr(model_gateway, 'time', fake)
     monkeypatch.setenv('GEMINI_API_KEY', 'fixture-only')
     monkeypatch.setenv('DUMROO_GEMINI_MODEL', 'gemini-fixture')
     return now
@@ -51,10 +51,10 @@ def test_api_size_and_safe_auth_errors(clock):
 
 
 def mock_gateway(handler):
-    gateway = agents.Gateway()
+    gateway = model_gateway.Gateway()
     gateway._client = httpx.AsyncClient(
         transport=httpx.MockTransport(handler),
-        event_hooks={'response': [agents.bound_response]})
+        event_hooks={'response': [model_gateway.bound_response]})
     return gateway
 
 
@@ -128,7 +128,7 @@ def test_gemini_rolling_caps(clock):
 def test_stream_limit_stops_buffering(clock):
     class Oversize(httpx.AsyncByteStream):
         async def __aiter__(self):
-            yield b'x' * agents.MAX_RESPONSE
+            yield b'x' * model_gateway.MAX_RESPONSE
             yield b'x'
             pytest.fail('Read beyond byte budget')
 

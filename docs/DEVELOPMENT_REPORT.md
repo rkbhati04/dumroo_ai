@@ -23,7 +23,7 @@ This report compares the [hackathon requirements](REQUIREMENTS.md), [managed-net
 | Shared reasoning service | A shared classifier runs offline. Optional local model requests allow two simultaneous calls. | The local model adapter passed a stub test only. No per-agent token budget or usage accounting. |
 | Communication | Users can send signed test messages. The engine signs and verifies assignments, baselines, results and verdicts. | Internal service mediates messages. External agents are outside this release. |
 
-Evidence — [identity and messaging](../mesh/store.py#L63), [owner API](../mesh/api.py#L118), [lifecycle test](../tests/test_base.py#L5), [model gateway](../mesh/agents.py#L42).
+Evidence — [identity](../backend/identity.py), [messaging](../backend/messaging.py), [owner API](../backend/api.py), [lifecycle test](../tests/test_base.py#L5), [model gateway](../backend/gateway.py).
 
 ## Level 2 · Three mandatory threats
 
@@ -37,7 +37,7 @@ Each run creates separate lab identities. The following results were reproduced 
 
 **Important demo distinction.** The lab makes Backup unavailable initially, then enables it for the retry. The failed provider is also excluded. The retry proves recovery under those conditions. It does not isolate reputation as the sole cause of the switch. The replay compares scores while holding the displayed candidate pool fixed.
 
-Evidence — [scenario setup](../mesh/engine.py#L74), [assignment verification](../mesh/checks.py#L40), [attack tests](../tests/test_checks.py), [standalone commands](../README.md#verify-and-reproduce).
+Evidence — [scenario setup](../backend/engine.py), [assignment verification](../backend/checks.py), [attack tests](../tests/test_checks.py), [standalone commands](../README.md#verify-and-reproduce).
 
 ## Level 3 · Trust and intelligent discovery
 
@@ -62,7 +62,7 @@ Three fresh runs of the identical ledger under the same operator selected the sa
 
 Semantic similarity, task difficulty weighting, score decay and trial assignments are absent. The brief allows a simple score. These refinements are optional.
 
-Evidence — [ranking and scoring](../mesh/trust.py#L22), [provider-first selection](../mesh/engine.py#L171), [ranking test](../tests/test_trust.py), [replay comparison](../mesh/engine.py#L123).
+Evidence — [ranking and scoring](../backend/trust.py), [provider-first selection](../backend/engine.py), [ranking test](../tests/test_trust.py), [replay comparison](../backend/engine.py).
 
 ## Level 4 · Autonomous collaboration
 
@@ -75,7 +75,7 @@ Evidence — [ranking and scoring](../mesh/trust.py#L22), [provider-first select
 
 The system demonstrates bounded autonomy. Registered identities have independent records and credentials, while the runtime instantiates shared role implementations. The classifier routes the work. Application code controls team composition, calculations, verification and retries. A live LLM is neither necessary for this demo nor verified in this review.
 
-Evidence — [agent logic](../mesh/agents.py#L62), [workflow](../mesh/engine.py#L150), [decision tests](../tests/test_decisions.py), [integration tests](../tests/test_engine.py).
+Evidence — [agent logic](../backend/agents/coordinator.py), [workflow](../backend/engine.py), [decision tests](../tests/test_decisions.py), [integration tests](../tests/test_engine.py).
 
 ## Level 5 · Human control and visualization
 
@@ -86,11 +86,11 @@ Evidence — [agent logic](../mesh/agents.py#L62), [workflow](../mesh/engine.py#
 | Monitor and intervene | Browser polls every 650 ms while active. The backend cancels open jobs, rejects late scoring and preserves prior committed evidence. Owners can disable agents. | The stop control targets the active run even if an older run is being viewed. Show the active run ID next to Stop. Cancellation cannot undo completed work. |
 | Inspect past work | Operator history lists the latest 40 runs. Run details are owner-scoped. | No full export or history pagination in the UI. |
 
-Evidence — [dashboard](../web/static/ui.js#L42), [stop API](../mesh/api.py#L168), [cancellation test](../tests/test_engine.py#L38), [API test](../tests/test_web.py).
+Evidence — [dashboard](../frontend/static/js/ui.js), [stop API](../backend/api.py), [cancellation test](../tests/test_engine.py#L38), [API test](../tests/test_web.py).
 
 ## Verification record
 
-- **Rerun for this report** — `python -m pytest -q --tb=short` returned **17 passed in 6.48 seconds**. `node --check web/static/ui.js` passed syntax validation. Tests cover six files including four parameterized scenarios.
+- **Rerun for this report** — `python -m pytest -q --tb=short` returned **17 passed in 6.48 seconds**. `node --check frontend/static/js/ui.js` passed syntax validation. Tests cover six files including four parameterized scenarios.
 - **Additional review checks** — Fresh in-memory engines ran the ordinary sale, audit goal, each attack and both Level 3 findings above. The two findings are manual reproductions outside the 17-test suite.
 - **Earlier evidence** — The [handoff](../HANDOFF.md) records Chrome checks for creation, cancellation, sales, attacks and 390-pixel layout. These browser checks were not rerun for this report.
 - **Unverified** — Live local LLM behavior, clean-machine installation and large multi-user workloads. No new external calls, Git changes or application changes were needed for this report.

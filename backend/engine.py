@@ -4,11 +4,13 @@ import json
 import time
 import logging
 
-from .agents import Coordinator, Reconciler, Auditor, Gateway
+from .agents import Coordinator, Reconciler, Auditor
+from .gateway import Gateway
+from .memory import prior_outcome
 from .checks import expected, check, version, verify_exchange, fixture
-from .store import uid, require, Refused
+from .common import uid, require, Refused
 from .trust import Registry
-from .runtime import Action, Breakdown, Decisions, RefundRequest, authorize, prior_outcome
+from .runtime import Action, Breakdown, Decisions, RefundRequest, authorize
 
 SCENARIOS = ('sales','impersonation','reviews','bad-work')
 

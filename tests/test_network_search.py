@@ -3,9 +3,9 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
-from mesh.api import build
-from mesh.engine import Engine
-from mesh.store import Refused
+from backend.api import build
+from backend.engine import Engine
+from backend.common import Refused
 
 
 def test_visible_search_and_relationships(monkeypatch):

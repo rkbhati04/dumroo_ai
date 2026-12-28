@@ -3,9 +3,9 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
-from mesh.api import build
-from mesh.engine import Engine
-from mesh.store import Refused
+from backend.api import build
+from backend.engine import Engine
+from backend.common import Refused
 
 
 def test_permissions_and_skill_isolation(tmp_path, monkeypatch):

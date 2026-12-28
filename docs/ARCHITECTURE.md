@@ -100,4 +100,10 @@ The standalone [directory router](DIRECTORY.md) includes paginated search and op
 
 ## Browser workspace
 
-The Jinja shell in web/index.html includes separate views for login, overview, directory, profiles, task creation, run history and the attack lab. The browser loads native ES modules. The core module handles the HTTP session and shared state. The UI entry point handles navigation, polling and the active stop action. Overview, agents, tasks and history own their rendering. The attack lab reuses task dispatch and history. The overview map previews up to six available peers. Run history shows actual assignments, including failed attempts.
+The Jinja shell in frontend/index.html includes separate views for login, overview, directory, profiles, task creation, run history and the attack lab. The browser loads native ES modules. The core module handles the HTTP session and shared state. The UI entry point handles navigation, polling and the active stop action. Overview, agents, tasks and history own their rendering. The attack lab reuses task dispatch and history. The overview map previews up to six available peers. Run history shows actual assignments, including failed attempts.
+
+## Source layout
+
+Start at [server.py](../server.py). It reads allowlisted model settings from the root .env through [config.py](../backend/config.py), claims the loopback port, then opens the existing SQLite file. The HTTP service serves only frontend/static as public assets. Jinja views live in frontend/views. See the [source map](../README.md#find-the-code) for links by feature.
+
+[Network](../backend/database.py) owns the connection. Identity, memory and messaging share that connection so task outcomes and memory writes remain transactional. [Memory](../backend/memory.py) handles notes and retrieval of the last verified outcome. [Messaging](../backend/messaging.py) handles signed envelopes and the private inbox. The [engine](../backend/engine.py) coordinates task exchanges between the roles in backend/agents. The SQLite schema and database location are unchanged.

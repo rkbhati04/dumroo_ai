@@ -6,9 +6,9 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from .agents import classify
+from .gateway import classify
 from .checks import version
-from .store import canonical, require
+from .common import canonical, require
 
 
 class Contract(BaseModel):
@@ -31,26 +31,6 @@ class RefundRequest(Contract):
 class Breakdown(Contract):
     refunds: dict[str, int]
     total: int
-
-
-class Outcome(Contract):
-    run: str
-    reported: int
-    net: int
-
-
-def prior_outcome(network, owner, lead, digest):
-    network.owned(owner, lead)
-    rows = network.rows("""
-        SELECT r.id, r.reported, r.report FROM runs r
-        JOIN jobs j ON j.run=r.id
-        WHERE r.owner=? AND r.lead=? AND r.state='completed'
-          AND r.scenario='sales' AND j.version=? AND j.state='pass' AND j.skill='reconcile'
-        ORDER BY r.rowid DESC LIMIT 1
-    """, owner, lead, digest)
-    if rows:
-        row = rows[0]
-        return Outcome(run=row['id'], reported=row['reported'], net=json.loads(row['report'])['net'])
 
 
 # Each transition consumes one signed delivery in the indicated direction.

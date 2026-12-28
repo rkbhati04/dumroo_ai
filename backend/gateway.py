@@ -1,4 +1,4 @@
-"""Bounded agents. Model choices cannot grant permissions or determine scores."""
+"""Shared Gemini, local model and offline classification. Model choices cannot grant permissions or determine scores."""
 import asyncio
 from collections import Counter, deque
 import math
@@ -8,7 +8,7 @@ import time
 
 import httpx
 
-from .store import canonical, require
+from .common import require
 
 
 TRAIN = {
@@ -168,89 +168,3 @@ class Gateway:
                         {'role':'user','content':instruction}]})
                 response.raise_for_status()
                 return response.json()['message']['content'].strip().lower()
-
-
-class Coordinator:
-    async def plan(self, goal, gateway):
-        intent = await gateway.choose(goal)
-        require(intent in ('audit','reconcile'), 'Provide a sales reconciliation or audit goal')
-        return intent
-
-    def delegate(self, intent):
-        compute = 'Calculate net revenue after refunds and reconcile sales'
-        review = 'Independently audit receipts and validate submitted calculation'
-        if intent == 'audit':
-            review = 'Check records for errors and duplicates and verify receipts'
-        return compute, review
-
-    def follow_up(self, result, reported, prior):
-        gap = reported - result['net']
-        if not gap:
-            return 'match'
-        if prior and prior.net == result['net'] and prior.reported != reported:
-            return 'compare_reports'
-        return 'inspect_refunds'
-
-    def report(self, result, reported):
-        net = result['net']
-        difference = reported-net
-        refunds = -sum(n for n in result['items'].values() if n < 0)
-        reason = 'Reported total matches the ledger.'
-        if difference:
-            direction = 'above' if difference > 0 else 'below'
-            reason = f'Reported sales are ₹{abs(difference):,} {direction} verified net sales.'
-            if difference == refunds:
-                reason += ' The gap equals settled refunds.'
-        return dict(net=net, difference=difference, details=result, summary=reason)
-
-
-class Specialist:
-    async def accept(self, assignment, gateway):
-        """Each participant interprets its own signed instruction before using its tool."""
-        intent = await gateway.choose(assignment['instruction'])
-        require(intent == self.skill, 'Specialist declined an incompatible instruction')
-        return assignment['ledger']
-
-
-class Reconciler(Specialist):
-    skill = 'reconcile'
-
-    def refunds(self, records):
-        amounts = {code: n for code, kind, status, n in records
-                   if kind == 'refund' and status == 'settled'}
-        return dict(refunds=amounts, total=sum(amounts.values()))
-
-    def calculate(self, records, omit_refund=False):
-        items, skipped, seen = {}, [], set()
-        for i, (code, kind, status, amount) in enumerate(records):
-            if code in seen:
-                skipped.append([i, 'duplicate'])
-            elif status == 'pending':
-                skipped.append([i, 'pending'])
-            elif not (omit_refund and kind == 'refund'):
-                items[code] = amount * (1 if kind == 'sale' else -1)
-            seen.add(code)
-        return dict(net=sum(items.values()), items=items, skipped=skipped)
-
-
-class Auditor(Specialist):
-    skill = 'audit'
-
-    def inspect(self, records):
-        first = {}
-        skipped = []
-        for i, row in enumerate(records):
-            if first.setdefault(row[0], i) != i:
-                skipped.append([i,'duplicate'])
-            elif row[2] == 'pending':
-                skipped.append([i,'pending'])
-        settled = [records[i] for i in first.values() if records[i][2]=='settled']
-        amounts = {code: (-n if kind=='refund' else n) for code,kind,_,n in settled}
-        self.baseline = dict(net=sum(amounts.values()), items=amounts, skipped=skipped)
-        return self.baseline
-
-    def pending(self, records):
-        return {code: amount for code, _, status, amount in records if status == 'pending'}
-
-    def evaluate(self, result):
-        return dict(expected=self.baseline, approved=canonical(result)==canonical(self.baseline))

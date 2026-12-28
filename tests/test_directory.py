@@ -6,10 +6,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from mesh.agents import classify
-from mesh.api import build
-from mesh.engine import Engine
-from mesh.store import Refused
+from backend.gateway import classify
+from backend.api import build
+from backend.engine import Engine
+from backend.common import Refused
 
 
 def test_migrate_memory_and_paginate(tmp_path):

@@ -1,6 +1,7 @@
 import pytest
-from mesh.store import Network, Refused
-from mesh.checks import fixture, expected, check, verify_exchange, version
+from backend.database import Network
+from backend.common import Refused
+from backend.checks import fixture, expected, check, verify_exchange, version
 
 
 def test_impersonation():

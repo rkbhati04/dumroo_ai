@@ -1,19 +1,20 @@
 import argparse
 from getpass import getpass
 import os
-from pathlib import Path
 import socket
 import sys
 
 import uvicorn
 
-from mesh.api import build
+from backend.api import build
+from backend.config import RUNTIME, load_settings
 
 
 def main():
     parser = argparse.ArgumentParser(description='Start the local Relay workspace')
     parser.add_argument('--gemini', action='store_true', help='Prompt privately for a session-only Gemini key')
     args = parser.parse_args()
+    load_settings()
     if args.gemini:
         if not sys.stdin.isatty():
             parser.error('Use an interactive terminal for the private key prompt')
@@ -30,7 +31,7 @@ def main():
             listener.bind(('127.0.0.1', 8765))
         except OSError:
             parser.error('Port 8765 is unavailable. Stop the existing server before restarting Relay.')
-        folder = Path(__file__).parent / '.runtime'
+        folder = RUNTIME
         folder.mkdir(exist_ok=True)
         config = uvicorn.Config(build(folder / 'mesh.db'), host='127.0.0.1', port=8765)
         uvicorn.Server(config).run(sockets=[listener])

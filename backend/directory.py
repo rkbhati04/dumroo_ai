@@ -5,7 +5,7 @@ from unicodedata import normalize
 from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .store import OPTIONS, TOOLS
+from .agents.tools import OPTIONS, TOOLS
 
 
 class Search(BaseModel):

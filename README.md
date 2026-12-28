@@ -2,6 +2,26 @@
 
 All five levels run locally with synthetic data. Relay is the working name.
 
+## Find the code
+
+| I want to change… | Open |
+| --- | --- |
+| A page or dialog | [Frontend views](frontend/views/) and [page shell](frontend/index.html) |
+| Browser interactions and visual design | [JavaScript](frontend/static/js/) and [CSS](frontend/static/css/) |
+| Agent search | [Directory UI](frontend/static/js/agents.js) and [search API](backend/directory.py) |
+| What agents do | [Coordinator](backend/agents/coordinator.py), [calculator](backend/agents/reconciler.py), [auditor](backend/agents/auditor.py) |
+| Skills and tools | [Catalog](backend/agents/tools.py) and [permissions](backend/trust.py) |
+| Memory | [Storage and recall](backend/memory.py) and [profile tabs](frontend/static/js/profile.js) |
+| Conversations | [Signed messages and inbox](backend/messaging.py) and [message form](frontend/views/profile.html) |
+| Gemini or offline classification | [Model gateway](backend/gateway.py) and [settings](backend/config.py) |
+| Accounts, identity and keys | [Identity](backend/identity.py) |
+| Task execution | [Workflow](backend/engine.py), [action permissions](backend/runtime.py) and [result checks](backend/checks.py) |
+| Reputation and selection | [Trust](backend/trust.py) |
+| Web endpoints, quotas and SQLite | [API](backend/api.py), [limits](backend/limits.py) and [database](backend/database.py) |
+| Automated checks | [Tests](tests/) |
+
+**Follow a message.** The Inbox tab in `profile.js` sends a request to `api.py`. The service checks ownership and calls `messaging.py` to sign and deliver it. Agent-to-agent task exchanges start in `engine.py`. The inbox shows signed messages. Memory stores separate notes about outcomes and permission changes.
+
 ## Run locally
 
 With Python 3.11 and the dependencies installed, run `python server.py`. Open [Relay](http://127.0.0.1:8765/) and choose **Open demo workspace**. Each demo creates a fresh account. Signing out ends access to that demo. Use **Create test account** for repeat visits. Use made-up credentials.
@@ -69,7 +89,9 @@ Optional local model mode reads `DUMROO_LOCAL_MODEL` at startup and sends task i
 
 ### Shared Gemini connection
 
-Stop the existing local server before starting another. In an interactive terminal run `python server.py --gemini` and enter the key at the hidden prompt. It lasts for that process. The server can alternatively read `GEMINI_API_KEY` from its environment. Never put a key in a browser form, project file or chat. Use `DUMROO_GEMINI_MODEL` to override the default `gemini-3.1-flash-lite` if needed.
+For a new checkout, copy [.env.example](.env.example) to `.env` beside `server.py` if no local file exists. Enter the key after `GEMINI_API_KEY=` in that private file. Leave it blank to use the offline classifier. The default Gemini model is `gemini-3.1-flash-lite`.
+
+Restart with `python server.py` after changing the file. Existing process variables take precedence. For a one-session key override, start with `python server.py --gemini` and enter it at the hidden prompt. Only the server launcher reads the root file, so running the tests does not load your saved key. Never share `.env` or include it in an archive.
 
 Select **Use Gemini for this run** on a sales task to allow sending the goal and specialist instructions to Google. Use synthetic goals only. The checkbox starts unchecked. Each model request contains one instruction. The service sends no ledger, agent profile, stored memory or inbox. The coordinator and specialists share one HTTP client, two concurrent slots and up to five classifications per run. Quota and billing depend on the configured account. Attack lab exercises do not use Gemini. Invalid responses and timeouts fall back to the offline classifier and appear in Activity. The model cannot change permissions, choose a score or approve a result. Tests use simulated Gemini replies.
 

@@ -1,5 +1,6 @@
 import pytest
-from mesh.store import Network, Refused
+from backend.database import Network
+from backend.common import Refused
 
 
 def test_lifecycle(tmp_path):

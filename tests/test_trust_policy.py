@@ -3,10 +3,10 @@ import asyncio
 
 import pytest
 
-from mesh.checks import fixture, version
-from mesh.engine import Engine
-from mesh.store import Refused
-from mesh.trust import work_key
+from backend.checks import fixture, version
+from backend.engine import Engine
+from backend.common import Refused
+from backend.trust import work_key
 
 
 @pytest.fixture

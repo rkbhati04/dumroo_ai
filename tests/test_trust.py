@@ -1,6 +1,6 @@
 ﻿import pytest
-from mesh.trust import Registry
-from mesh.store import Refused
+from backend.trust import Registry
+from backend.common import Refused
 
 
 def test_rank_from_evidence():

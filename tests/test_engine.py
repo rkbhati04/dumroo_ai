@@ -2,9 +2,9 @@
 import json
 import pytest
 
-from mesh.engine import Engine, SCENARIOS
-from mesh.checks import fixture
-from mesh.store import Refused
+from backend.engine import Engine, SCENARIOS
+from backend.checks import fixture
+from backend.common import Refused
 
 
 def setup():

@@ -1,7 +1,7 @@
 import asyncio
 
-from mesh.engine import Engine
-from mesh.agents import Gateway, classify
+from backend.engine import Engine
+from backend.gateway import Gateway, classify
 
 
 def test_three_decisions_and_replay():

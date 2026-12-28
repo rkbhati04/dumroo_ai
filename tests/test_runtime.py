@@ -6,11 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from mesh.api import build
-from mesh.checks import fixture, version
-from mesh.engine import Engine
-from mesh.runtime import Decisions, prior_outcome
-from mesh.store import Refused
+from backend.api import build
+from backend.checks import fixture, version
+from backend.engine import Engine
+from backend.runtime import Decisions
+from backend.memory import prior_outcome
+from backend.common import Refused
 
 
 @pytest.fixture
@@ -63,7 +64,7 @@ def test_credit_memory_and_branches(network):
 
 
 def test_correction_keeps_failure(network, monkeypatch):
-    from mesh.agents import Reconciler
+    from backend.agents import Reconciler
     n, lead = network
     def rank():
         return [a['id'] for a in n.rank(n.peers('owner'), lead, 'reconcile')[0]]
@@ -139,7 +140,7 @@ def test_custom_ledger(network):
 
 
 def test_rerank_after_one_failure(network, monkeypatch):
-    from mesh.agents import Reconciler
+    from backend.agents import Reconciler
     n, lead = network
     def rank():
         return [a['id'] for a in n.rank(n.peers('owner'), lead, 'reconcile')[0]]

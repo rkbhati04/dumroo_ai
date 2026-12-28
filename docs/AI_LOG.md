@@ -35,3 +35,7 @@ The user then requested integration and testing. Codex connected directory searc
 Codex split the dashboard into task-specific templates and browser modules, created a role-based availability map and grouped run evidence under expandable entries. Mobile review revealed that fragment navigation could skip the header and full filters crowded out results. Routes now use a slash after the hash and narrow screens collapse directory filters. The browser check initially assumed a fixed team size in a workspace with a shared agent. An isolated synthetic workspace verified the final flows and all five mobile views.
 
 Codex reorganized the agent dialog into Overview, Memory and Inbox. The profile fetches private content on demand. An isolated Chrome run checked owner and peer views, keyboard navigation, a signed test message and the mobile layout.
+
+## Project layout and local configuration
+
+Codex separated frontend and backend files, split identity, memory, messaging, model access and agent roles, and added an allowlisted .env loader plus a blank template. The first test run exposed a missing Refused import after moving signature checks. Restoring it brought the full suite to 47 passing tests. An initial local check selected the first visible agent, which need not be an owned coordinator. Selecting by ownership and capability fixed the check. The restarted server rejected the impersonation attempt. No live Gemini request was made.

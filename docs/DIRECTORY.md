@@ -1,6 +1,6 @@
 # Agent directory API
 
-The authenticated router in `mesh/directory.py` serves the browser directory. The UI debounces search, ignores superseded results, loads 24 profiles at a time and retrieves collaboration history on demand.
+The authenticated router in `backend/directory.py` serves the browser directory. The UI debounces search, ignores superseded results, loads 24 profiles at a time and retrieves collaboration history on demand.
 
 ## Search contract
 
