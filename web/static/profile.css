@@ -1,0 +1,53 @@
+dialog#private{
+  --pad:26px;
+  width:min(530px,94vw);padding:0;overflow:hidden;
+  background:#202127;box-shadow:0 24px 90px #0008;
+}
+#private[open]{display:flex;flex-direction:column}
+.profileHead{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:var(--pad)}
+.profileHead .row{justify-content:start;gap:10px}
+#agentAvatar{display:grid;place-items:center;width:52px;height:52px;background:#3a314c;color:#c7afff;font-size:23px;font-weight:650;border-radius:17px}
+#agentTitle{font-size:22px}
+#agentScope{margin-top:3px}
+.profileHead button{width:34px;height:34px;padding:0;font-size:22px;line-height:1;font-weight:400;color:var(--muted);border-radius:50%}
+#profileTabs{display:flex;border-bottom:1px solid var(--edge);padding:0 var(--pad);gap:26px}
+#profileTabs button{background:none;padding:0 1px 13px;border:0;border-bottom:2px solid transparent;color:var(--muted);border-radius:0}
+#profileTabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+#profileTabs button:hover{color:white}
+.profileBody{padding:20px var(--pad) 16px;overflow-y:auto;overscroll-behavior:contain;max-height:60dvh}
+#agentSummary .purpose{color:#e4e3ee;font-size:16px;margin:0 0 20px}
+.capability{padding-bottom:20px}
+.capability h3{font-size:13px;color:var(--muted);margin-bottom:8px}
+.capability span{display:inline-block;background:#2e3039;border-radius:7px;font-size:13px;padding:6px 10px;margin:0 6px 5px 0}
+#private details{margin:0;border-top:1px solid var(--edge)}
+#private summary{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;padding:15px 0;margin:0;list-style:none}
+#private summary::after{content:'';flex-shrink:0;margin:0 5px 0 auto;width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+#private details[open]>summary::after{transform:rotate(45deg)}
+#private details[open]{padding-bottom:14px}
+#private summary:hover,#private details[open] summary{color:var(--accent)}
+#private dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:13px}
+#private dt{color:var(--muted)}
+#private dd{margin:0;font:13px/1.6 Consolas,monospace;user-select:all}
+#private p{font-size:14px;line-height:1.6}
+.memoryFilters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:16px}
+#private .memoryFilters>*{margin:0;padding:10px 12px;width:100%}
+#private .note{border-top:1px solid var(--edge);padding:16px 0}
+#private .note b{font-size:13px;color:var(--accent)}
+#private .note small{font-size:12px}
+#private .note p,#messages p{margin:6px 0;color:#e3e3eb}
+#private .blank{text-align:center;padding:32px 0}
+#inbox>.row{margin-bottom:16px}
+#composeMessage{color:var(--accent);font-size:13px;padding:8px 12px}
+#deliveryStatus:not(:empty){color:var(--green);margin:12px 0}
+#ping textarea{resize:vertical}
+#older{width:100%}
+@media(max-width:560px){
+ dialog#private{--pad:17px}
+ .profileHead{gap:10px}
+ #agentAvatar{width:40px;height:40px;border-radius:12px;font-size:19px}
+ #agentTitle{font-size:19px}
+ #profileTabs{gap:20px}
+ #private .memoryFilters>*{padding:10px 7px;font-size:13px}
+ .profileBody{padding-top:16px}
+ #agentScope{font-size:12px}
+}

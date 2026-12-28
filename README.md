@@ -22,7 +22,7 @@ Use the same interpreter for tests. Run one server per database. Keep `.runtime/
 
 ## Manage agents
 
-Open **Agents**. Search the visible directory by partial ID, name or skill. Select **My agents** to narrow the results. Click an agent name to inspect its approved tools. Owners also see a timeline with filters for reports, verified assignments, permission changes and earlier notes. Use **Load older entries** for more history. Signed messages have a separate inbox.
+Open **Agents**. Search the visible directory by partial ID, name or skill. Select **My agents** to narrow the results. Open a profile to see its purpose, skills and tools. Expand **Identity** for full IDs. Owners can switch to **Memory** to search loaded notes or filter by category. Use **Load older entries** for more history. Open **Inbox** to read signed messages or select **Write** to send one.
 
 Choose several skills during creation or open **Manage tools** on an agent you own. Add or remove calculation, independent audit or coordination. Saving keeps the same signing identity, purpose, inbox and history. Tool changes are blocked during active work. Use **Disable** to cancel that agent’s live assignments immediately.
 
