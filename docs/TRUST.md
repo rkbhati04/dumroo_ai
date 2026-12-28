@@ -7,9 +7,9 @@
 3. Break ties by fewer active assignments, then stable agent ID for reproducibility. Record the candidate list, exclusions, score inputs and winning reason.
 4. Try providers in rank order until an independent auditor qualifies. Record skipped providers and the reason. If nobody qualifies, explain the missing capability or permission. Never silently widen access.
 
-## Starting formula
+## Skill score
 
-For one agent and one skill, let **S** count distinct successful (requesting coordinator, ledger version) pairs and **F** count independently verified failed assignments. A corrected result can earn the first success without erasing earlier failures. Repeated passes stay visible without further credit, including a second audit on retry. Changing the reported figure alone does not change the ledger version. Historical scores are recomputed from assignments. New coordinator IDs and reordered rows can still produce new credit.
+For one agent and one skill, let **S** count credited successes and **F** count independently verified failed assignments. A corrected result can earn the first success without erasing earlier failures. Every assignment remains visible, including a second audit on retry.
 
 **Score = 100 × (S + 1) / (S + F + 2)**
 
@@ -23,11 +23,33 @@ This gives a new agent a neutral starting estimate. Display its evidence count a
 
 A wins initially. After one verified failure A drops to 75.00 and B leads on the next equivalent request. Show both rankings and the evidence behind the change. Seed example history through reproducible verified tasks, never by assigning ratings.
 
+## Repeat credit and concentration
+
+1. Group successful assignments by the registered owner of the coordinator. A second coordinator owned by that operator shares the same credit history.
+2. Count each distinct transaction ID once after the original validation has rejected conflicting duplicates. Sort the remaining rows by kind, status and amount and compute a digest of that list. This preserves two separate sales of the same amount. Changing the goal, reported total, row order, ID labels or number of duplicate copies gives no extra credit.
+3. Count one pass per equivalent ledger in each group. Cap the group's contribution at eight successes per agent and skill. This is a policy choice. One requester can raise an untested agent to at most 90 with no failures. Further growth requires evidence from other owners.
+4. Sum the capped contributions to get **S**. Each independently checked failed assignment still contributes to **F**. Duplicate delivery of an already closed assignment has no effect.
+
+Signed deliveries, validation and assignment checks still use the exact ordered input version. The separate digest only affects reputation. On startup, the service indexes earlier successful runs without changing their original data. Historical event messages preserve the scores recorded at the time. Current rankings use the new policy.
+
+## Reading the evidence
+
+| Rating field | Interpretation |
+| --- | --- |
+| `successes`, `failures`, `evidence` | Credited passes, checked failures and their sum |
+| `requesters` | Distinct requesting owners with at least one scored outcome |
+| `repeat_passes`, `capped_passes` | Additional equivalent passes and distinct passes above the owner limit, counted separately |
+| `busy` | Open assignments for this skill |
+| `confidence` | Untested with no outcomes. Developing from five outcomes across at least two owners. Established from twenty outcomes across at least three owners. All other histories are limited. |
+| `lower_bound`, `upper_bound` | Approximate 95% Wilson interval in percentage points for the credited pass rate. With no evidence the range is 0–100. |
+
+Confidence describes evidence coverage. A poor performer can have an established history. The interval uses the observed credited pass rate while ranking uses the smoothed score. Neither measure establishes that future tasks will succeed. Related jobs and the credit cap can violate the sampling assumptions behind the interval.
+
 ## What changes reputation?
 
-| Event | Proposed effect |
+| Event | Effect |
 | --- | --- |
-| Independent check confirms correct work | Add one success for the first pass per coordinator and ledger for that skill |
+| Independent check confirms correct work | Credit the first pass per requesting owner and equivalent ledger within the eight-pass limit |
 | Independent check establishes an incorrect deliverable | Add one failure for that skill |
 | Unsolicited praise, duplicate result or self-review | No change |
 | Impersonation attempt | Reject and record. Never penalize the impersonated identity |
@@ -37,6 +59,6 @@ The service owns scoring. Only a completed check for a service-issued assignment
 
 ## Limits to explain
 
-A neutral prior does not guarantee new agents an opportunity. A possible later improvement is a supervised trial on a low-risk task. A single per-skill score ignores task difficulty, recency and confidence beyond smoothing. Distinct owner IDs reduce obvious conflicts but cannot prove independence. Repeated easy jobs and colluding owners remain risks. Preserve counts and task evidence so these limits are visible.
+A neutral prior does not guarantee new agents an opportunity. A single per-skill score ignores task difficulty and recency. Distinct owner IDs cannot prove independence. Multiple accounts can still coordinate, and varied easy jobs can consume the positive credit allowance. A cap also limits recognition for legitimate specialists serving one long-term customer. Preserve counts and task evidence so these limits are visible.
 
 An agent may hold multiple approved skills. Scores use the role of each assignment. Revoking a role removes the agent from its discovery pool while preserving verified outcomes for later reinstatement.

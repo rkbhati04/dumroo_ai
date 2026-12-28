@@ -137,7 +137,7 @@ class Engine(Registry):
 
     def follow_up(self, r, lead, calculator, job, result, records, truth):
         prior = (prior_outcome(self, r['owner'], r['lead'], job['version'])
-                 if r['scenario'] == 'sales' else None)
+                 if r['scenario'] == 'sales' and 'compare_reports' in self.profile(r['lead'])['extras'] else None)
         decision = lead.follow_up(result, r['reported'], prior)
         if decision == 'match':
             self.event(r['id'], 'Totals match', 'No additional explanation needed.')
@@ -148,6 +148,9 @@ class Engine(Registry):
                        f"from ₹{prior.reported:,} to ₹{r['reported']:,}.")
             return dict(previous=prior.model_dump())
         require(decision == 'inspect_refunds', 'Unsupported follow-up')
+        if 'refunds' not in self.profile(job['agent'])['extras']:
+            self.event(r['id'], 'Refund details skipped', 'Provider has no itemization permission.')
+            return {}
         request = RefundRequest(difference=r['reported'] - truth['net'])
         self.exchange(job, 'request_refunds', request.model_dump(), True)
         breakdown = Breakdown.model_validate(self.exchange(job, 'refunds', calculator.refunds(records)))
@@ -177,16 +180,16 @@ class Engine(Registry):
             return ' / '.join(f"{a['name']} {score(a):.2f}" for a in order)
         self.event(r['id'],'Trust replay',f"With current peers available, before: {snapshot(True)}. After: {snapshot(False)}.")
 
-    async def execute(self, run):
+    async def execute(self, run, gemini=False):
         try:
-            await self.workflow(run)
+            await self.workflow(run, gemini)
         except Refused as exc:
             self.close(run,'failed',str(exc))
         except Exception:
             logging.exception('Execution error on %s',run)
             self.close(run,'failed','Execution error. Check local model configuration and server log.')
 
-    async def workflow(self,run):
+    async def workflow(self, run, gemini=False):
         r = self.active(run)
         await asyncio.sleep(self.delay)
         self.active(run)
@@ -196,7 +199,7 @@ class Engine(Registry):
                 self.close(run,'completed' if protected else 'failed',message)
             return
         lead = Coordinator()
-        decisions = Decisions(self.gateway)
+        decisions = Decisions(self.gateway, gemini and r['scenario'] == 'sales')
         try:
             intent = await lead.plan(r['goal'], decisions)
         finally:
@@ -248,6 +251,14 @@ class Engine(Registry):
                 ok, audited, truth = check(records,result,verdict)
                 if ok and audited:
                     extra = self.follow_up(r, lead, calculator, jobs[0], result, records, truth)
+                    if 'pending' in self.profile(jobs[1]['agent'])['extras']:
+                        pending = audit.pending(inputs[1])
+                        expected_pending = {records[i][0]: records[i][3]
+                                            for i, reason in truth['skipped'] if reason == 'pending'}
+                        require(pending == expected_pending, 'Pending entries inconsistent')
+                        extra['pending'] = pending
+                        self.event(run, 'Pending entries checked',
+                                   f"{len(pending)} pending entries excluded from net sales.")
                 previous = self.reputation(worker["id"],"reconcile")["score"]
                 for a,j,passed,evidence in zip((worker,auditor),jobs,(ok,audited),(result,verdict)):
                     note = self.adjudicate(j,passed,evidence)
@@ -261,7 +272,8 @@ class Engine(Registry):
                     require(report['net']==truth['net'] and report['difference']==r['reported']-truth['net'],
                             'Report inconsistent')
                     self.db.execute('UPDATE runs SET report=? WHERE id=?',(json.dumps(report),run))
-                    self.db.execute('INSERT INTO memory VALUES(?,?)',(r['lead'],report['summary']))
+                    self.remember(r['lead'], 'Reports',
+                                  f"Net ₹{report['net']:,} · " + report['summary'], run)
                     self.close(run,'completed',report['summary'])
                     return
                 self.event(run,'Report withheld',f"Expected ₹{truth['net']:,}. Check ledger entries "+

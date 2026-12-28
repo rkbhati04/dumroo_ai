@@ -43,6 +43,7 @@ def verify_exchange(net, packet, assignment, action, role, reverse=False):
     require(assignment['state'] == 'open', 'Assignment closed')
     worker, lead = (receiver, sender) if reverse else (sender, receiver)
     require(worker['id'] == assignment['agent'] and role in worker['skills']
+            and role == assignment.get('skill', role)
             and lead['id'] == assignment['lead'] and 'coordinate' in lead['skills'],
             'Unauthorized assignment')
     require(body['action'] == action and all(

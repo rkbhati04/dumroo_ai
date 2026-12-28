@@ -87,3 +87,13 @@ After both checks pass, the coordinator can compare with the latest completed sa
 ## Skill permissions
 
 The permissions table is populated from the existing primary skill when opening a legacy database. The primary skill remains a compatibility field. Discovery checks all grants. The owner replaces the grant set with POST /api/agents/{agent}/skills and a skills array. Each signed delivery is checked against the current grant and assigned role. The service blocks changes during live work and records approved tools in private memory.
+
+## Directory and shared classification
+
+The authorized state response supplies the visible directory and optional tool catalog. The browser searches through the authenticated directory router. The private endpoint checks ownership before reading the latest 50 memory records or the page before an entry ID. Earlier records have no invented timestamps. Permission changes retain history. Core tools follow skills. Optional grants in extras enable prior-report lookup, refund itemization or a pending entry summary. Grants are checked before use and the service verifies outputs.
+
+Gemini requires a server-side key and explicit sales-run opt-in. Each generateContent request carries one instruction. Agent contexts share a connection pool and concurrency limit. No conversation cache or private records are shared. Gemini only classifies intent. See README for setup, scope and fallback.
+
+## Directory and guardrails
+
+The standalone [directory router](DIRECTORY.md) includes paginated search and operator-scoped collaboration summaries. The directory pages through API results while the graph uses the authorized state snapshot. The [API limits](SECURITY.md) and [Gemini limits](GATEWAY.md) are per process. The resolver checks evidence order across the two assignments. The [trust policy](TRUST.md) groups equivalent sales by requester owner for credit and preserves exact versions for signed messages. See the handoff for automated and browser checks.

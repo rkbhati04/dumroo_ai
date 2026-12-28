@@ -17,3 +17,15 @@ Codex implemented ranked pair search, repeated-success limits, scoped delivery c
 ## Managed skills and delivery drafts
 
 Codex added persistent skill permissions and tests for concurrent owners, revocation and role isolation. Codex also prepared the proposal and captioned walkthrough using synthetic browser captures. The initial PDF render lost its print styling in the app page. Rendering in a separate blank browser page restored the A4 layout. No hosted model was used for agent execution.
+
+## Agent directory and Gemini
+
+Codex implemented search, multiple tool grants at creation, optional tool checks, private memory migration and the shared Gemini adapter. Moved pending-row validation before assignment closure during review. Browser checks covered owner and peer views, multiple tools and revocation. Tests used simulated Gemini responses and no live key.
+
+## Parallel development pass
+
+Codex split trust scoring, HTTP guardrails, Gemini limits and directory UI among three parallel agents. The main agent wrote the standalone search and relationship API and added cross-assignment checks. A defensive role check was added for restored trust sort selections. New defaults include an eight-success credit ceiling per requesting owner, agent and skill, plus per-process request budgets. These choices await evaluation. The user deferred integration and tests. Prior test counts apply only to the preceding build.
+
+## Integration follow-up
+
+The user then requested integration and testing. Codex connected directory search and relationship history to the authenticated router. Parallel checks added trust backfill, abuse limit, provider recovery and directory regression coverage. The browser harness initially tried to read a score before asynchronous results arrived. It now waits for the result. The rerun passed, alongside 45 automated tests. Gemini remained mocked.

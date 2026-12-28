@@ -9,6 +9,7 @@
 
 ## Git control belongs to the user
 
+- End every completed request with a Git update. When there are project changes, include copy-ready PowerShell commands to stage only the intended files, review the staged diff, commit with a descriptive message, push to the verified remote and branch, and verify the result. If nothing needs pushing, say so. If a privacy or safety check fails, explain the blocker and withhold the push command until resolved.
 - Whenever a task requires Git or GitHub changes, including repository creation, give the user copy-ready PowerShell commands in execution order. Include the working directory, explain what each step changes and provide a verification command. The user runs the commands.
 - Treat requests such as "make a repo" or "push my changes" as requests for those commands. Do not ask the user to waive this rule. Check the current state before suggesting the next step and flag any risk of losing work or exposing private files.
 - Only the user performs Git changes, locally and remotely. Agents may inspect repository state and history using read-only operations such as `git --no-optional-locks status`, `git diff`, `git log` and `git show`.

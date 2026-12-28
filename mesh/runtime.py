@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .agents import classify
 from .checks import version
-from .store import require
+from .store import canonical, require
 
 
 class Contract(BaseModel):
@@ -65,6 +65,44 @@ ROUTES = {
 }
 
 
+def check_team_step(network, run, job, action, data, scopes):
+    """Both scoped assignments must agree, including during replacement attempts."""
+    other_role = 'audit' if job['skill'] == 'reconcile' else 'reconcile'
+    others = network.rows("""
+        SELECT j.id,j.agent,a.owner,a.scope,a.active
+          FROM jobs j JOIN agents a ON a.id=j.agent
+          JOIN permissions p ON p.agent=j.agent AND p.skill=j.skill
+         WHERE j.run=? AND j.lead=? AND j.version=? AND j.skill=? AND j.state='open'
+    """, run['id'], job['lead'], job['version'], other_role)
+    require(len(others) == 1, 'Independent counterpart required')
+    peer = others[0]
+    require(peer['active'] and peer['scope'] in scopes
+            and peer['owner'] != network.profile(job['agent'])['owner']
+            and job['lead'] not in (peer['agent'], job['agent']),
+            'Invalid team membership')
+
+    # The per-assignment state machine alone cannot enforce ordering across roles.
+    required = {'result': 'baseline', 'compare': 'result', 'verdict': 'result',
+                'request_refunds': 'verdict', 'refunds': 'verdict'}.get(action.name)
+    if not required:
+        return
+    delivered = network.rows('SELECT 1 FROM deliveries WHERE job=? AND action=?', peer['id'], required)
+    require(delivered, 'Counterpart has not delivered required evidence')
+    if action.name != 'compare':
+        return
+
+    # Match the comparison input to the exact signed payload accepted by the router.
+    rows = network.rows("""
+        SELECT body FROM messages
+         WHERE sender=? AND recipient=? AND json_extract(body,'$.action')='result'
+           AND json_extract(body,'$.payload.id')=? AND json_extract(body,'$.payload.run')=?
+           AND json_extract(body,'$.payload.version')=?
+         LIMIT 2
+    """, peer['agent'], job['lead'], peer['id'], run['id'], job['version'])
+    require(len(rows) == 1 and canonical(json.loads(rows[0]['body'])['payload']['data']) == canonical(data),
+            'Comparison differs from the signed result')
+
+
 def authorize(network, action, job, reverse, data):
     run = network.active(action.run)
     roles, direction, previous = ROUTES[action.name]
@@ -78,6 +116,9 @@ def authorize(network, action, job, reverse, data):
             and job['skill'] in worker['skills'] and job['skill'] in roles
             and reverse == direction and action.recipient == (worker if reverse else lead)['id'],
             'Unauthorized tool or recipient')
+    check_team_step(network, run, job, action, data, scopes)
+    if action.name in ('request_refunds', 'refunds'):
+        require('refunds' in worker['extras'], 'Refund tool not approved')
     if action.name == 'assignment':
         require(version(data['ledger']) == action.version, 'Input version mismatch')
     last = network.rows('SELECT action FROM deliveries WHERE job=? ORDER BY rowid DESC LIMIT 1', job['id'])
@@ -86,7 +127,8 @@ def authorize(network, action, job, reverse, data):
 
 class Decisions:
     """At most one plan and two specialist calls per attempt. Never share run state."""
-    def __init__(self, gateway):
+    def __init__(self, gateway, gemini=False):
+        self.gemini = gemini
         self.gateway = gateway
         self.calls = 0
         self.modes = []
@@ -96,11 +138,14 @@ class Decisions:
         self.calls += 1
         try:
             async with asyncio.timeout(12):
-                label = await self.gateway.choose(text)
+                classify_goal = self.gateway.gemini if self.gemini else self.gateway.choose
+                label = await classify_goal(text)
             if label in ('unsupported', 'audit', 'reconcile'):
-                self.modes.append('Local model' if self.gateway.model else 'Offline classifier')
+                mode = 'Local model' if self.gateway.model else 'Offline classifier'
+                self.modes.append('Gemini' if self.gemini else mode)
                 return label
-        except (TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
+        except (TimeoutError, httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError):
             pass
-        self.modes.append('Offline classifier (model fallback)')
+        self.modes.append('Offline classifier (Gemini fallback)' if self.gemini
+                          else 'Offline classifier (model fallback)')
         return classify(text)

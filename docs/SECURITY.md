@@ -47,3 +47,22 @@ Repeat with `python -m pytest -qs tests/test_engine.py::test_scenarios`. IDs cha
 ## Shared worker checks
 
 Run `python -m pytest -q tests/test_permissions.py`. Two operators shared a worker concurrently. One cancelled while the other finished with one credited success. Foreign edits, unsupported grants and changes during open work were refused. Removing and restoring a grant retained the previous score. These tests cover a single process.
+
+## Request budgets and cross-agent delivery checks
+
+The local suite covers request limits, authentication errors and tampered comparison data. The service bounds POST bodies at 64 KiB and allows ten seconds to receive the body. Invalid input receives a generic validation error to avoid reflecting credentials. A rolling 60-second window limits each client address before login and each owner after login. Process totals apply independently.
+
+| Action | Address or owner | Process |
+| --- | ---: | ---: |
+| Login | 15 | 60 |
+| Sign up | 5 | 20 |
+| Demo | 8 | 30 |
+| Agent creation | 15 | 90 |
+| Permission changes | 30 | 180 |
+| Signed ping | 30 | 240 |
+| Start run | 20 | 100 |
+| Gemini run, also consumes run budget | 5 | 12 |
+
+Exhausted budgets return HTTP 429 with Retry-After. Stop and disable remain available. Budgets reset when the worker restarts. Shared addresses can consume one another’s pre-login allowance. See [model limits](GATEWAY.md) for separate outbound controls.
+
+The delivery resolver checks both open assignments against the same lead, run and ledger version. The two agents need different owners. The auditor must record its baseline before the provider result and the comparison must match the provider’s recorded signed payload. Refund follow-ups require a verdict. Verify replacement attempts, cancellation, changed comparison input and independent owners before release. The comparison query uses SQLite JSON functions.

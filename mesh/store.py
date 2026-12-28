@@ -14,6 +14,13 @@ TOOLS = {'coordinate': 'Discover and delegate', 'reconcile': 'Ledger calculator'
          'audit': 'Independent ledger check'}
 
 
+OPTIONS = {
+    'compare_reports': ('coordinate', 'Compare previous reports'),
+    'refunds': ('reconcile', 'Itemize settled refunds'),
+    'pending': ('audit', 'Summarize pending entries'),
+}
+
+
 def uid():
     return uuid4().hex
 
@@ -55,6 +62,24 @@ class Network:
         CREATE TABLE IF NOT EXISTS memory(agent TEXT, note TEXT);
         """)
 
+        columns = {row['name'] for row in self.rows('PRAGMA table_info(memory)')}
+        with self.db:
+            if 'category' not in columns:
+                self.db.execute('BEGIN')
+                self.db.execute("ALTER TABLE memory ADD COLUMN category TEXT DEFAULT 'Earlier notes'")
+                self.db.execute('ALTER TABLE memory ADD COLUMN created REAL')
+                self.db.execute('ALTER TABLE memory ADD COLUMN run TEXT')
+                self.db.execute('CREATE TABLE extras(agent TEXT REFERENCES agents(id), tool TEXT, PRIMARY KEY(agent,tool))')
+                for key, (skill, _) in OPTIONS.items():
+                    if key != 'pending':
+                        self.db.execute('INSERT INTO extras SELECT agent,? FROM permissions WHERE skill=?',
+                                        (key, skill))
+            self.db.execute('CREATE INDEX IF NOT EXISTS memory_agent ON memory(agent)')
+
+    def remember(self, agent, category, note, run=None):
+        self.db.execute('INSERT INTO memory(agent,note,category,created,run) VALUES(?,?,?,?,?)',
+                        (agent, note, category, time.time(), run))
+
     def rows(self, sql, *args):
         return [dict(r) for r in self.db.execute(sql, args)]
 
@@ -95,6 +120,9 @@ class Network:
         except sqlite3.IntegrityError:
             raise Refused('You already have an agent with that name') from None
         self.db.execute('INSERT INTO permissions VALUES(?,?)', (agent, skill))
+        for key, (role, _) in OPTIONS.items():
+            if role == skill and key != 'pending':
+                self.db.execute('INSERT INTO extras VALUES(?,?)', (agent, key))
         return agent
 
     def profile(self, agent):
@@ -102,6 +130,7 @@ class Network:
         a['skills'] = [r['skill'] for r in self.rows(
             'SELECT skill FROM permissions WHERE agent=? ORDER BY skill', agent)]
         a['tools'] = {s: TOOLS[s] for s in a['skills']}
+        a['extras'] = [r['tool'] for r in self.rows('SELECT tool FROM extras WHERE agent=?', agent)]
         a['tool'] = TOOLS[a['skill']]
         return a
 
@@ -148,6 +177,8 @@ class Network:
         return [json.loads(m['body']) for m in self.rows(
             'SELECT body FROM messages WHERE recipient=? ORDER BY rowid DESC LIMIT 30', agent)]
 
-    def recall(self, owner, agent):
+    def recall(self, owner, agent, before=None):
         self.owned(owner, agent)
-        return self.rows('SELECT note FROM memory WHERE agent=? ORDER BY rowid DESC LIMIT 10', agent)
+        return self.rows("""SELECT rowid AS id,category,created,note,run FROM memory
+            WHERE agent=? AND (? IS NULL OR rowid<?) ORDER BY rowid DESC LIMIT 50""",
+            agent, before, before)

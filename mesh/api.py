@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, Request, Response, Depends, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -15,33 +16,38 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .checks import fixture
 from .engine import Engine
-from .store import Refused, require
+from .directory import directory_router
+from .limits import BodyLimit, RequestBudgets
+from .store import OPTIONS, Refused, require
 
 WEB = Path(__file__).resolve().parent.parent / 'web'
 
 
-class Login(BaseModel):
-    name: str
-    password: SecretStr
-    signup: bool = False
+class Login(BaseModel, extra='forbid'):
+    name: str = Field(min_length=2, max_length=32)
+    password: SecretStr = Field(min_length=8, max_length=128)
+    signup: bool = Field(default=False, strict=True)
 
 
-class Profile(BaseModel):
+class Profile(BaseModel, extra='forbid'):
     name: str
-    skill: str
+    skill: str | None = None
+    skills: list[str] | None = Field(default=None, min_length=1, max_length=3)
+    extras: list[str] | None = Field(default=None, max_length=3)
     purpose: str
-    public: bool = False
+    public: bool = Field(default=False, strict=True)
 
 
 class Permissions(BaseModel, extra='forbid'):
+    extras: list[str] | None = Field(default=None, max_length=3)
     skills: list[str] = Field(min_length=1, max_length=3)
 
 
-class Toggle(BaseModel):
-    active: bool
+class Toggle(BaseModel, extra='forbid'):
+    active: bool = Field(strict=True)
 
 
-class Ping(BaseModel):
+class Ping(BaseModel, extra='forbid'):
     recipient: str
     message: str = Field(min_length=1,max_length=300)
 
@@ -56,6 +62,7 @@ class Entry(BaseModel, extra='forbid'):
 class Task(BaseModel, extra='forbid'):
     records: list[Entry] | None = Field(default=None, min_length=1, max_length=250)
     lead: str
+    gemini: bool = Field(default=False, strict=True)
     scenario: str = 'sales'
     goal: str = Field(default='Reconcile daily sales',max_length=180)
     reported: int = Field(default=2000,ge=0,le=10000000)
@@ -65,6 +72,13 @@ class Task(BaseModel, extra='forbid'):
 def build(path=':memory:', delay=1):
     n = Engine(path, delay)
     pending = {}
+    budgets = RequestBudgets()
+
+    def reserve(actor, *operations):
+        wait = budgets.admit(actor, *operations)
+        if wait:
+            raise HTTPException(429, f'Request limit reached. Retry in {wait} seconds.',
+                                headers={'Retry-After': str(wait)})
 
     @asynccontextmanager
     async def lifespan(app):
@@ -73,9 +87,11 @@ def build(path=':memory:', delay=1):
         for future in tasks:
             future.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        await n.gateway.close()
         n.db.close()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(BodyLimit)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','testserver'])
     templates = Jinja2Templates(directory=str(WEB))
     app.mount('/static', StaticFiles(directory=WEB/'static'), name='static')
@@ -83,11 +99,16 @@ def build(path=':memory:', delay=1):
     @app.middleware('http')
     async def local_request(request: Request, call_next):
         if request.method != 'GET' and request.headers.get('x-mesh') != '1':
-            return Response(status_code=403)
+            return JSONResponse({'detail': 'Missing request header'}, status_code=403)
         response = await call_next(request)
         response.headers['Cache-Control'] = 'no-store'
         response.headers['Content-Security-Policy'] = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, exc):
+        # Default validation responses can echo raw input including credentials.
+        return JSONResponse({'detail': 'Check the request fields and values'}, status_code=422)
 
     @app.exception_handler(Refused)
     async def refused(request, exc):
@@ -99,6 +120,8 @@ def build(path=':memory:', delay=1):
         if not rows:
             raise HTTPException(401,'Sign in to continue')
         return rows[0]['owner']
+
+    app.include_router(directory_router(n, operator))
 
     @app.get('/')
     async def index(request: Request):
@@ -113,11 +136,18 @@ def build(path=':memory:', delay=1):
         return {'owner':owner}
 
     @app.post('/api/login')
-    async def login(data: Login, response: Response):
-        return session(response,data.name,data.password.get_secret_value(),data.signup)
+    async def login(request: Request, data: Login, response: Response):
+        address = request.client.host if request.client else 'local'
+        reserve(address, 'signup' if data.signup else 'login')
+        try:
+            return session(response,data.name,data.password.get_secret_value(),data.signup)
+        except Refused:
+            detail = 'Unable to register this account' if data.signup else 'Invalid username or password'
+            raise HTTPException(400, detail) from None
 
     @app.post('/api/demo')
-    async def demo(response: Response):
+    async def demo(request: Request, response: Response):
+        reserve(request.client.host if request.client else 'local', 'demo')
         return session(response,'demo-'+secrets.token_hex(5),secrets.token_urlsafe(),True)
 
     @app.post('/api/logout')
@@ -136,18 +166,25 @@ def build(path=':memory:', delay=1):
             a['mine'] = a['owner']==owner
             a['public'] = a.pop('scope')=='public'
         return dict(name=n.one('SELECT name FROM users WHERE id=?',owner)['name'],
+                    catalog=OPTIONS, gemini=n.gateway.gemini_model if n.gateway.configured else None,
                     agents=agents, model=n.gateway.model or 'Local classifier',
                     runs=n.rows('SELECT id,scenario,state,created FROM runs WHERE owner=? ORDER BY rowid DESC LIMIT 40',owner))
 
     @app.post('/api/agents')
     async def create(data: Profile,owner=Depends(operator)):
+        reserve(owner, 'create')
         with n.db:
-            return dict(id=n.create(owner,data.name,data.purpose,data.skill,'public' if data.public else owner))
+            require((data.skill is None) != (data.skills is None), 'Provide either skill or skills')
+            skills = data.skills or [data.skill]
+            agent = n.create(owner, data.name, data.purpose, skills[0], 'public' if data.public else owner)
+            n.set_skills(owner, agent, skills, data.extras)
+            return dict(id=agent)
 
     @app.post('/api/agents/{agent}/skills')
     async def permissions(agent: str, data: Permissions, owner=Depends(operator)):
+        reserve(owner, 'permissions')
         with n.db:
-            n.set_skills(owner, agent, data.skills)
+            n.set_skills(owner, agent, data.skills, data.extras)
         return {}
 
     @app.post('/api/agents/{agent}/status')
@@ -162,21 +199,27 @@ def build(path=':memory:', delay=1):
 
     @app.post('/api/agents/{agent}/ping')
     async def ping(agent:str,data:Ping,owner=Depends(operator)):
+        reserve(owner, 'ping')
         n.owned(owner,agent)
         with n.db:
             n.deliver(*n.sign(agent,data.recipient,'ping',data.message))
         return {}
 
     @app.get('/api/agents/{agent}/private')
-    async def private(agent:str,owner=Depends(operator)):
-        return dict(memory=n.recall(owner,agent),messages=n.inbox(owner,agent))
+    async def private(agent:str, before:int | None=None, owner=Depends(operator)):
+        return dict(memory=n.recall(owner,agent,before),messages=n.inbox(owner,agent))
 
     @app.post('/api/runs')
     async def start(data:Task,owner=Depends(operator)):
+        if data.gemini:
+            require(n.gateway.configured and data.scenario == 'sales', 'Gemini unavailable for this run')
+            reserve(owner, 'run', 'gemini')
+        else:
+            reserve(owner, 'run')
         rows = (fixture(data.refund) if data.records is None else
                 [[e.code, e.kind, e.status, e.amount] for e in data.records])
         run = n.start(owner, data.lead, data.scenario, data.goal, data.reported, rows)
-        task = asyncio.create_task(n.execute(run))
+        task = asyncio.create_task(n.execute(run, data.gemini))
         pending[run] = task
         task.add_done_callback(lambda _:pending.pop(run,None))
         return dict(id=run)

@@ -18,9 +18,19 @@ Use the same interpreter for tests. Run one server per database. Keep `.runtime/
 
 ## Manage agents
 
-Open **Agents** and choose **Manage skills** on an agent you own. Add or remove calculation, independent audit or coordination. Saving keeps the same signing identity, purpose, inbox and history. Tool changes are blocked during active work. Use **Disable** to cancel that agent’s live assignments immediately.
+Open **Agents**. Search the visible directory by partial ID, name or skill. Select **My agents** to narrow the results. Click an agent name to inspect its approved tools. Owners also see a timeline with filters for reports, verified assignments, permission changes and earlier notes. Use **Load older entries** for more history. Signed messages have a separate inbox.
+
+Choose several skills during creation or open **Manage tools** on an agent you own. Add or remove calculation, independent audit or coordination. Saving keeps the same signing identity, purpose, inbox and history. Tool changes are blocked during active work. Use **Disable** to cancel that agent’s live assignments immediately.
 
 The coordinator must be distinct from both specialists. A provider and auditor must have different owners. A calculation pass never raises an audit score. Removing and restoring a skill preserves its evidence. Expand **Identity and scoring** for registered IDs and the scoring rule.
+
+Optional tools are bound to specific skills.
+
+| Skill | Optional tool | When it runs |
+| --- | --- | --- |
+| Coordinate | Compare previous reports | A matching verified ledger has a different reported amount |
+| Reconcile | Itemize settled refunds | An unexplained gap remains after both checks |
+| Audit | Summarize pending entries | Successful audit, checked against the original pending rows |
 
 ## Reconcile a ledger
 
@@ -33,7 +43,7 @@ R,refund,settled,80
 P,sale,pending,200
 ```
 
-Set reported sales to 910 and run the task. The verified net is ₹830. Expand **View calculation** to see why the second refund and pending sale were skipped. Conflicting duplicates stop submission. Repeat with reported sales of 900 to compare the previous report, then 830 for a match. Each run still needs a fresh independent audit. Repeated passes on the same ledger from the same coordinator earn no extra credit for that agent and skill.
+Set reported sales to 910 and run the task. The verified net is ₹830. Expand **View calculation** to see why the second refund and pending sale were skipped. Conflicting duplicates stop submission. Repeat with reported sales of 900 to compare the previous report, then 830 for a match. Each run still needs a fresh independent audit. Equivalent successful ledgers from the same requesting owner count once per agent and skill. Each requesting owner can contribute at most eight positive credits. See [trust policy](docs/TRUST.md).
 
 ## Verify and reproduce
 
@@ -52,6 +62,12 @@ Follow the [demo guide](docs/DEMO.md) for a full run and [attack report](docs/SE
 The shared gateway uses a local naive Bayes intent classifier trained on embedded synthetic phrases. The coordinator interprets the goal. Each specialist classifies its signed instruction before accepting work. Tools perform deterministic ledger calculations. The supported domain is sales reconciliation and audit. Purpose text describes an agent while each approved skill enables its catalog tool. Memory records outcomes and verified history drives selection. There is no general-purpose chat or online training.
 
 Optional local model mode reads `DUMROO_LOCAL_MODEL` at startup and sends task instructions to a user-managed chat endpoint on loopback port 11434 at `/api/chat`. Leave it unset for offline operation. The adapter contract was tested with a stub. A timeout, transport error or invalid label triggers the offline classifier. The timeline records the mode used. An explicit unsupported decision stops the task. No model download or cloud API key is required.
+
+### Shared Gemini connection
+
+Stop the existing local server before starting another. In an interactive terminal run `python server.py --gemini` and enter the key at the hidden prompt. It lasts for that process. The server can alternatively read `GEMINI_API_KEY` from its environment. Never put a key in a browser form, project file or chat. Use `DUMROO_GEMINI_MODEL` to override the default `gemini-3.1-flash-lite` if needed.
+
+Select **Use Gemini for this run** on a sales task to allow sending the goal and specialist instructions to Google. Use synthetic goals only. The checkbox starts unchecked. Each model request contains one instruction. The service sends no ledger, agent profile, stored memory or inbox. The coordinator and specialists share one HTTP client, two concurrent slots and up to five classifications per run. Quota and billing depend on the configured account. Attack lab exercises do not use Gemini. Invalid responses and timeouts fall back to the offline classifier and appear in Activity. The model cannot change permissions, choose a score or approve a result. Tests use simulated Gemini replies.
 
 ## Start here
 
