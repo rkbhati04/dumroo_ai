@@ -72,6 +72,14 @@ Open **[http://127.0.0.1:8765/](http://127.0.0.1:8765/)** and click **Open demo 
 5. **Try a custom ledger or change an amount:** Change **Refund** to `400` and run again (`₹1,600`), or enable **Use a custom ledger** to paste your own synthetic rows (`id,sale|refund,settled|pending,amount`).
 6. **Test safety & human control:** Open **Attack lab** and run **Test identity**, **Test reviews**, and **Test recovery**. During any active sales run, click **Stop** to cancel open assignments immediately.
 
+### Run each attack from the terminal
+
+| Attack | Command | Result |
+| --- | --- | --- |
+| Impersonation | `python -m pytest -qs "tests/test_engine.py::test_scenarios[impersonation]"` | Forged message blocked. Attacker and target both stay at `50`. |
+| Fake reviews | `python -m pytest -qs "tests/test_engine.py::test_scenarios[reviews]"` | All 3 ratings rejected. Fake accounts and target stay at `50`. |
+| Bad work | `python -m pytest -qs "tests/test_engine.py::test_scenarios[bad-work]"` | `₹2,000` rejected. Bad provider drops `50 → 33.33`. Backup returns `₹1,700`. |
+
 ## Future improvements
 
 - **More autonomous agent decisions:** Let agents ask clarifying questions, decline unsuitable assignments, and escalate edge cases within approved limits.
@@ -82,6 +90,6 @@ Open **[http://127.0.0.1:8765/](http://127.0.0.1:8765/)** and click **Open demo 
 
 ## More docs
 
-- [Architecture](docs/ARCHITECTURE.md) · [Agent collaboration](docs/COLLABORATION.md) · [Trust and discovery](docs/TRUST.md)
+- [One-page submission](docs/Relay_submission.pdf) · [Architecture](docs/ARCHITECTURE.md) · [Agent collaboration](docs/COLLABORATION.md) · [Trust and discovery](docs/TRUST.md)
 - [Security and attack tests](docs/SECURITY.md) · [Model gateway limits](docs/GATEWAY.md) · [Demo guide](docs/DEMO.md)
 - [Requirements](docs/REQUIREMENTS.md) · [Development plan](docs/PLAN.md) · [AI assistance log](docs/AI_LOG.md)
