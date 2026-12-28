@@ -1,8 +1,4 @@
-
-
-https://github.com/user-attachments/assets/7bc91528-5f5f-4799-921c-651f58884558
-
-﻿# Relay
+# Relay
 
 ![Python](https://img.shields.io/badge/python-3.11-007ec6) ![Version](https://img.shields.io/badge/version-1.0.0-4c1) ![Data](https://img.shields.io/badge/data-synthetic-dfb317)
 
