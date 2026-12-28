@@ -43,3 +43,7 @@ Codex separated frontend and backend files, split identity, memory, messaging, m
 ## Agent directory and profiles
 
 Codex replaced repeated tool lists and trust meters in the directory with shared cards. Every profile has Overview and Skills. Memory, Inbox and management controls remain owner-only. An isolated Chrome check covered the four starter agents and a newly created agent with three skills, including keyboard navigation and mobile layout. All 45 tests outside the configuration suite passed. No live Gemini request was made.
+
+## Skill descriptions and trust evidence
+
+Codex added plain-language skill descriptions and compact per-skill trust rows. Untested skills show the starting score. Scored skills expand to show supporting metrics. The calculation is unchanged. Eleven targeted tests passed and Chrome checks covered scored and untested profiles.
