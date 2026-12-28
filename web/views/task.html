@@ -1,0 +1,26 @@
+<section id="compose" class="split" hidden>
+<form class="panel stack" id="task"><div class="row"><h2>Sales reconciliation</h2><span class="chip">Synthetic</span></div>
+ <label>Goal<input name="goal" value="Reconcile daily sales and explain the discrepancy" required maxlength="180"></label>
+ <div class="fields"><label>Coordinator<select name="lead" id="lead"></select></label>
+ <label>Reported ₹<input type="number" name="reported" min="0" max="10000000" required value="2000"></label>
+ <label>Refund ₹<input type="number" name="refund" min="1" max="10000000" required value="300"></label></div>
+ <label class="check"><input type="checkbox" id="custom"> Use a custom ledger</label>
+ <section id="ledgerEditor" hidden>
+ <label for="ledger">Transaction ID, sale or refund, settled or pending, rupees</label>
+ <textarea id="ledger" rows="6" spellcheck="false" maxlength="20000">S1,sale,settled,1200
+S2,sale,settled,800
+S2,sale,settled,800
+R1,refund,settled,300
+S3,sale,pending,500</textarea>
+ <small>Paste up to 250 synthetic rows without a header. Use whole rupees. Exact duplicates count once.</small>
+ </section>
+ <details id="sample"><summary>View sample transactions</summary><p>Settled sales S1 ₹1,200 and S2 ₹800. S2 appears twice. Refund R1 uses the value above. Pending sale S3 is ₹500.</p></details>
+ <details class="modelChoice"><summary>Model settings</summary><label class="check"><input type="checkbox" id="gemini" disabled> Use Gemini for this run</label>
+ <small id="providerInfo"></small></details>
+ <button class="primary" id="start">Run task</button></form>
+ <aside class="panel stack" id="teamPreview">
+ <h2>Available team</h2>
+ <div id="pool"></div>
+ <small>Relay selects a calculator and an independent auditor when the task starts.</small>
+ <button data-tab="agents">Browse agents</button>
+</aside></section>

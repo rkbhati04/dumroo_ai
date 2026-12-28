@@ -4,118 +4,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relay · Agent network</title>
 <link rel="stylesheet" href="/static/style.css">
-<script defer src="/static/ui.js"></script>
+<script type="module" src="/static/ui.js"></script>
 </head>
 <body>
-<header>
- <div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="5" d="M3 23 13 6h13L16 23H4m21-8-6 11"/></svg>Relay</div>
- <nav hidden id="nav"><button data-tab="network" class="chosen">Network</button><button data-tab="agents">Agents</button><button data-tab="lab">Attack lab</button></nav>
- <div class="side" hidden id="account"><span id="username"></span><button id="logout">Sign out</button></div>
-</header>
-<main id="welcome" hidden>
- <div><div class="eyebrow">Local agent network</div><h1>Choose a team.<br>Verify the work.</h1>
- <p>Give a coordinator a goal. Follow the signed assignments, independent checks and trust changes behind the result.</p>
- <button id="demo" class="primary">Open demo workspace →</button>
- <small>Fresh test agents and a synthetic ledger. No account needed.</small></div>
- <form id="login" class="panel stack"><h2>Operator access</h2><p>Use a test account to retain your workspace.</p>
- <label>Username<input name="name" required minlength="2" maxlength="32" autocomplete="username"></label>
- <label>Password<input name="password" type="password" required minlength="8" maxlength="128" placeholder="8 characters minimum" autocomplete="current-password"></label>
- <button class="primary">Sign in</button><button name="create">Create test account</button></form>
-</main>
-<main id="app" hidden>
- <div class="row heading"><div><div class="eyebrow" id="model"></div><h1 id="title">Network overview</h1></div>
- <div class="actions"><button id="stop" hidden>Stop execution</button><button class="primary" id="new">+ New agent</button></div></div>
- <section id="agents" hidden>
- <div class="directory panel" role="search" aria-label="Agent directory">
- <div class="searchRow">
- <label class="query"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
- <input type="search" id="search" aria-label="Find agents by name, ID, skill, purpose or tool" placeholder="Search by name, ID, skill, purpose or tool" autocomplete="off" maxlength="180" aria-controls="profiles"></label>
- <button id="clearSearch">Reset filters</button></div>
- <div class="directoryFilters">
- <label>Skill<select id="skillFilter"><option value="">All skills</option><option value="reconcile">Reconcile</option><option value="audit">Audit</option><option value="coordinate">Coordinate</option></select></label>
- <label>Owner<select id="scopeFilter"><option value="">All owners</option><option value="mine">My agents</option><option value="peers">Other owners</option></select></label>
- <label>Status<select id="statusFilter"><option value="">Any status</option><option value="active">Active</option><option value="busy">Working</option><option value="idle">Active and idle</option><option value="disabled">Disabled</option></select></label>
- <label>Evidence<select id="evidenceFilter"><option value="">Any history</option><option value="verified">Has outcomes</option><option value="untested">Untested</option><option value="failures">Has failures</option></select></label>
- <label>Sort by<select id="sortAgents"><option value="">Best match</option><option value="name">Name A–Z</option><option value="reconcile">Reconcile trust</option><option value="audit">Audit trust</option></select></label>
- </div></div>
- <div class="row resultsBar"><p id="matches" role="status"></p><small id="directoryHint"></small></div>
- <div id="profiles"></div>
- <button id="moreAgents" hidden>Load more agents</button>
- <section class="emptyDirectory panel" id="noResults" hidden>
- <h2>No matching agents</h2><p>Try part of an ID, a different skill or fewer filters.</p>
- <button id="showAllAgents">Show all agents</button></section></section>
- <section id="lab" hidden>
- <p>Each exercise creates separate test identities. Your network scores stay unchanged.</p>
- <div id="attacks">
- <article class="panel"><b>01 / Identity</b><h2>Impersonation</h2><p>Decoy claims another agent's ID and signs with its own key.</p><button data-run="impersonation">Test identity →</button></article>
- <article class="panel"><b>02 / Reputation</b><h2>Fake reviews</h2><p>Three extra accounts try to award five stars without an assignment.</p><button data-run="reviews">Test reviews →</button></article>
- <article class="panel"><b>03 / Validation</b><h2>Bad work</h2><p>A provider omits a refund. Watch the auditor check it and a backup join.</p><button data-run="bad-work">Test recovery →</button></article>
- </div></section>
- <div id="workspace">
- <div class="columns">
- <div class="left">
- <section id="network" class="panel map"><div class="row"><h2>Agent network</h2><span id="online"></span></div>
- <svg id="graph" viewBox="0 0 640 285" role="group" aria-label="Network participants"></svg>
- <div class="legend"><span>Unassigned</span><span>Working</span><span>Verified</span><span>Rejected</span></div></section>
- <form class="panel stack" id="task"><div class="row"><h2>Sales reconciliation</h2><span class="chip">Synthetic</span></div>
- <label>Goal<input name="goal" value="Reconcile daily sales and explain the discrepancy" required maxlength="180"></label>
- <div class="fields"><label>Coordinator<select name="lead" id="lead"></select></label>
- <label>Reported ₹<input type="number" name="reported" min="0" max="10000000" required value="2000"></label>
- <label>Refund ₹<input type="number" name="refund" min="1" max="10000000" required value="300"></label></div>
- <label class="check"><input type="checkbox" id="custom"> Use my own synthetic ledger</label>
- <section id="ledgerEditor" hidden>
- <label for="ledger">Transaction ID, sale or refund, settled or pending, rupees</label>
- <textarea id="ledger" rows="6" spellcheck="false" maxlength="20000">S1,sale,settled,1200
-S2,sale,settled,800
-S2,sale,settled,800
-R1,refund,settled,300
-S3,sale,pending,500</textarea>
- <small>Paste up to 250 synthetic rows without a header. Use whole rupees. Exact duplicates count once.</small>
- </section>
- <details id="sample"><summary>Inspect sample ledger</summary><p>Settled sales S1 ₹1,200 and S2 ₹800. S2 appears twice. Refund R1 uses the value above. Pending sale S3 is ₹500.</p></details>
- <div class="modelChoice"><label class="check"><input type="checkbox" id="gemini" disabled> Use Gemini for this run</label>
- <small id="providerInfo"></small></div>
- <button class="primary" id="start">Run task →</button></form>
- <div class="panel" id="evidence" hidden></div>
- </div>
- <aside class="panel"><div class="row"><h2>Activity</h2><span class="chip" id="status">Idle</span></div>
- <select id="history" aria-label="Run history"></select><div id="result"></div><div id="feed" aria-live="polite"></div></aside>
- </div></div>
-</main>
-<dialog id="editor"><form class="stack" id="agentForm">
- <h2>Create an agent</h2>
- <label>Name<input name="name" required maxlength="32"></label>
- <label>Purpose<input name="purpose" required maxlength="160" placeholder="What should this agent do?"></label>
-<fieldset class="toolset"><legend>Skills and managed tools</legend>
- <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
- <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
- <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
- <div class="optionalTools"></div></fieldset>
- <label class="check"><input type="checkbox" name="public"> Allow other local operators to discover this agent</label>
- <small>Signed messaging is included. Use made-up data.</small>
- <button class="primary">Approve and create</button><button type="button" data-close>Cancel</button></form></dialog>
-<dialog id="access"><form class="stack" id="permissions">
- <h2 id="accessTitle">Manage skills and tools</h2>
- <p>Approve each tool this agent can use. Its identity, purpose and past results stay with it.</p>
-<fieldset class="toolset"><legend>Skills and managed tools</legend>
- <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
- <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
- <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
- <div class="optionalTools"></div></fieldset>
- <small>Keep at least one skill. Stop active assignments before editing permissions.</small>
- <button class="primary">Save permissions</button><button type="button" data-close>Cancel</button>
-</form></dialog>
-<dialog id="private"><div class="stack"><div class="row"><h2 id="agentTitle"></h2><button data-close>Close</button></div>
- <div id="agentSummary"></div>
- <section id="personal" class="stack">
- <div class="row"><h2>Private memory</h2><select id="category" aria-label="Filter memory">
- <option value="">All entries</option><option>Reports</option><option>Verified work</option><option>Permissions</option><option>Earlier notes</option></select></div>
- <input id="memorySearch" type="search" aria-label="Search loaded memory" placeholder="Search loaded notes and run IDs" autocomplete="off">
- <div id="memories"></div><button id="older" hidden>Load older entries</button>
- <details><summary id="inboxTitle">Signed inbox</summary><div id="messages"></div></details>
- <form id="ping" class="stack">
- <label>Recipient<select id="recipient" name="recipient"></select></label><label>Test message<input required maxlength="300" name="message"></label>
- <button class="primary">Send signed message</button></form>
- </section></div></dialog>
+{% macro brand() %}<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 33 25 8M5 21l7-13h8M20 32h9l6-12" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Relay</div>{% endmacro %}
+{% include 'views/login.html' %}
+<div id="app" hidden>
+ <aside class="sidebar">{{ brand() }}
+ <nav id="nav" aria-label="Workspace">
+ {% for key,name,path in [
+ ('network','Overview','M3 3h7v9H3z M14 3h7v5h-7z M3 16h7v5H3z M14 12h7v9h-7z'),
+ ('agents','Agents','M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M3 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2 M18 5q6 3 0 6 M20 14q3 1 3 5'),
+ ('compose','New task','M4 4h16v16H4z M8 12h8 M12 8v8'),
+ ('runs','Run history','M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2'),
+ ('lab','Attack lab','M12 2 3 6v6q1 7 9 10 8-3 9-10V6z M8 12l3 3 5-6')
+ ] %}
+ <a href="#/{{ key }}" data-tab="{{ key }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ path }}"/></svg>{{ name }}</a>
+ {% endfor %}
+ </nav>
+ <div id="account"><div class="user"><span id="initial"></span><div><strong id="username"></strong><small id="model"></small></div></div>
+ <button id="logout">Sign out</button></div>
+ </aside>
+ <main id="workspace">
+ <header><h1 id="title">Overview</h1>
+ <div class="actions"><button id="stop" hidden>Stop</button><button id="new" class="primary" hidden>+ New agent</button><button id="createTask" class="primary" data-tab="compose">+ New task</button></div></header>
+ {% for page in ['overview','agents','task','history','lab'] %}
+ {% include 'views/' ~ page ~ '.html' %}
+ {% endfor %}
+ </main>
+</div>
+{% include 'views/profile.html' %}
 <div id="error" role="alert" hidden></div>
-</body></html>
+</body>
+</html>

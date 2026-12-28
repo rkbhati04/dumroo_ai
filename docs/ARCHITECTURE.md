@@ -97,3 +97,7 @@ Gemini requires a server-side key and explicit sales-run opt-in. Each generateCo
 ## Directory and guardrails
 
 The standalone [directory router](DIRECTORY.md) includes paginated search and operator-scoped collaboration summaries. The directory pages through API results while the graph uses the authorized state snapshot. The [API limits](SECURITY.md) and [Gemini limits](GATEWAY.md) are per process. The resolver checks evidence order across the two assignments. The [trust policy](TRUST.md) groups equivalent sales by requester owner for credit and preserves exact versions for signed messages. See the handoff for automated and browser checks.
+
+## Browser workspace
+
+The Jinja shell in web/index.html includes separate views for login, overview, directory, profiles, task creation, run history and the attack lab. The browser loads native ES modules. The core module handles the HTTP session and shared state. The UI entry point handles navigation, polling and the active stop action. Overview, agents, tasks and history own their rendering. The attack lab reuses task dispatch and history. The overview map previews up to six available peers. Run history shows actual assignments, including failed attempts.

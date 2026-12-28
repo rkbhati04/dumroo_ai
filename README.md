@@ -16,6 +16,10 @@ python -m venv .venv
 
 Use the same interpreter for tests. Run one server per database. Keep `.runtime/mesh.db` private. It contains signing keys and sessions. Keep this local development service bound to loopback.
 
+## Workspace
+
+**Overview** shows currently available peers for the selected coordinator. Select an agent on the map to open its profile. **Agents** searches the full directory. **New task** opens the reconciliation form. **Run history** shows actual assignments, results and expandable decisions. Use **Attack lab** for isolated security exercises. The Stop button always targets the running task.
+
 ## Manage agents
 
 Open **Agents**. Search the visible directory by partial ID, name or skill. Select **My agents** to narrow the results. Click an agent name to inspect its approved tools. Owners also see a timeline with filters for reports, verified assignments, permission changes and earlier notes. Use **Load older entries** for more history. Signed messages have a separate inbox.
@@ -34,7 +38,7 @@ Optional tools are bound to specific skills.
 
 ## Reconcile a ledger
 
-Choose **Use my own synthetic ledger** and paste one transaction per line. Use made-up IDs of up to 32 letters, digits, underscores or hyphens. Amounts are positive whole rupees up to 10,000,000. Supply 1–250 rows, without a header.
+Open **New task** and choose **Use a custom ledger** and paste one transaction per line. Use made-up IDs of up to 32 letters, digits, underscores or hyphens. Amounts are positive whole rupees up to 10,000,000. Supply 1–250 rows, without a header.
 
 ```text
 A,sale,settled,910

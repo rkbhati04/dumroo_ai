@@ -1,0 +1,15 @@
+<section id="network">
+ <div class="metrics" id="metrics"></div>
+ <div class="split overview">
+ <section class="panel map">
+ <div class="row"><div><h2>Network map</h2><small id="mapNote">Available peers</small></div><select id="mapLead" aria-label="Map coordinator"></select></div>
+ <svg id="graph" viewBox="0 0 640 320" role="group" aria-label="Available agents"></svg>
+ <div class="legend"><span>Coordinator</span><span>Reconciliation</span><span>Audit</span></div>
+ </section>
+ <aside class="panel roster"><div class="row"><h2>Agents</h2><button class="link" data-tab="agents">View all ↗</button></div>
+ <div id="roster"></div>
+ <button id="addPeer">+ New agent</button></aside>
+ </div>
+ <section class="panel recent"><div class="row"><h2>Recent tasks</h2><button class="link" data-tab="runs">All runs ↗</button></div><div id="recent"></div></section>
+</section>
+

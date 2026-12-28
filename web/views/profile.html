@@ -1,0 +1,58 @@
+<dialog id="editor"><form class="stack" id="agentForm">
+ <h2>Create an agent</h2>
+ <label>Name<input name="name" required maxlength="32"></label>
+ <label>Purpose<input name="purpose" required maxlength="160" placeholder="What should this agent do?"></label>
+<fieldset class="toolset"><legend>Skills and managed tools</legend>
+ <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
+ <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
+ <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
+ <div class="optionalTools"></div></fieldset>
+ <label class="check"><input type="checkbox" name="public"> Share with other workspaces</label>
+ <small>Use synthetic data only.</small>
+ <button class="primary">Create agent</button><button type="button" data-close>Cancel</button></form></dialog>
+<dialog id="access"><form class="stack" id="permissions">
+ <h2 id="accessTitle">Manage skills and tools</h2>
+ <p>Approve each tool this agent can use. Its identity, purpose and past results stay with it.</p>
+<fieldset class="toolset"><legend>Skills and managed tools</legend>
+ <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
+ <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
+ <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
+ <div class="optionalTools"></div></fieldset>
+ <small>Keep at least one skill. Stop active assignments before editing permissions.</small>
+ <button class="primary">Save permissions</button><button type="button" data-close>Cancel</button>
+</form></dialog>
+<dialog id="private" aria-labelledby="agentTitle">
+ <div class="profileHead">
+  <span id="agentAvatar" aria-hidden="true"></span>
+  <div><div class="row"><h2 id="agentTitle"></h2><span class="availability" id="agentStatus"></span></div>
+   <small id="agentScope"></small></div>
+  <button data-close aria-label="Close profile" autofocus>×</button>
+ </div>
+ <div id="profileTabs" role="tablist" aria-label="Agent workspace">
+  <button role="tab" id="overviewTab" aria-controls="agentSummary">Overview</button>
+  <button role="tab" id="memoryTab" aria-controls="personal">Memory</button>
+  <button role="tab" id="inboxTab" aria-controls="inbox">Inbox</button>
+ </div>
+ <div class="profileBody">
+  <section id="agentSummary" role="tabpanel" aria-labelledby="overviewTab"></section>
+  <section id="personal" role="tabpanel" aria-labelledby="memoryTab" hidden>
+   <div class="memoryFilters">
+    <input id="memorySearch" type="search" aria-label="Search loaded memory" placeholder="Search notes or runs" autocomplete="off">
+    <select id="category" aria-label="Filter memory">
+     <option value="">All entries</option><option>Reports</option><option>Verified work</option><option>Permissions</option><option>Earlier notes</option>
+    </select>
+   </div>
+   <div id="memories"></div><button id="older" hidden>Load older entries</button>
+  </section>
+  <section id="inbox" role="tabpanel" aria-labelledby="inboxTab" hidden>
+   <div class="row"><h3>Signed messages</h3><button id="composeMessage">+ Write</button></div>
+   <form id="ping" class="stack" hidden>
+    <label>To<select id="recipient" name="recipient"></select></label>
+    <label>Message<textarea required maxlength="300" rows="3" name="message"></textarea></label>
+    <div class="row"><button type="button" id="cancelMessage">Cancel</button><button class="primary">Send message</button></div>
+   </form>
+   <small id="deliveryStatus" role="status"></small>
+   <div id="messages"></div>
+  </section>
+ </div>
+</dialog>
