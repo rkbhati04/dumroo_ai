@@ -38,6 +38,33 @@ Instead of hardcoding one fixed team, Relay lets a coordinator discover eligible
 | Testing | `pytest` and FastAPI `TestClient` |
 | Deployment | Docker (`python:3.11-slim`) behind HTTPS |
 
+## Architecture
+
+Relay runs as a single service that enforces identity, permissions, independent checks, and reputation at the service boundary. For full details on state flow and boundaries, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+```mermaid
+flowchart TB
+  H[Human operator] -->|Submit, inspect, stop| C[Run controls and activity view]
+  C --> N
+  subgraph N[AI agent network]
+    direction TB
+    A[Requesting agent] <-->|Assignments and results| M[Task router]
+    M <--> B[Candidate agent B]
+    M <--> D[Candidate agent C]
+    M <--> E[Other registered peers]
+    A -->|Find partners| S[Discovery and ranking]
+    S --> R[Profiles, identities and permissions]
+    S --> T[Trust by skill]
+    M -->|Check sender and task scope| R
+    M --> V[Independent result checks]
+    V -->|Verified outcomes| T
+    M --> L[Activity and collaboration history]
+    S --> L
+    V --> L
+  end
+  L -->|Decisions and evidence| C
+```
+
 ## Demo video
 
 https://github.com/user-attachments/assets/7bc91528-5f5f-4799-921c-651f58884558
