@@ -72,6 +72,12 @@ document.addEventListener('click',e=>{
   if(b?.dataset.tab)change(b.dataset.tab);
   if(b?.dataset.open)openRun(b.dataset.open);
 });
+$('clarify').onclick=async event=>{
+  const choice=event.target.closest('[data-clarify]')?.dataset.clarify;
+  if(!choice||current?.state!=='waiting')return;
+  const response=await api('runs/'+current.id+'/clarify/'+choice,{});
+  if(response)await openRun(response.id);
+};
 bindAgents(change,refresh);
 bindTasks(openRun);
 window.addEventListener('hashchange',navigate);

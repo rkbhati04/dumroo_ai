@@ -7,6 +7,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from .gateway import classify
+from .planning import local_goal
 from .checks import version
 from .common import canonical, require
 
@@ -112,6 +113,20 @@ class Decisions:
         self.gateway = gateway
         self.calls = 0
         self.modes = []
+
+    async def analyze(self, text):
+        if not self.gemini:
+            return local_goal(text, await self.choose(text))
+        require(self.calls == 0, 'Goal already analyzed')
+        self.calls += 1
+        try:
+            async with asyncio.timeout(12):
+                goal = await self.gateway.gemini(text, planning=True)
+            self.modes.append('Gemini')
+            return goal
+        except (ValueError, TimeoutError, httpx.HTTPError):
+            self.modes.append('Offline classifier (Gemini fallback)')
+            return local_goal(text, classify(text))
 
     async def choose(self, text):
         require(self.calls < 5, 'Decision budget exhausted')

@@ -3,9 +3,9 @@ from ..common import require
 
 class Coordinator:
     async def plan(self, goal, gateway):
-        intent = await gateway.choose(goal)
-        require(intent in ('audit','reconcile'), 'Provide a sales reconciliation or audit goal')
-        return intent
+        goal = await gateway.analyze(goal)
+        require(goal.intent != 'unsupported', 'Only sales reconciliation and ledger audits are supported.')
+        return goal
 
     def delegate(self, intent):
         compute = 'Calculate net revenue after refunds and reconcile sales'

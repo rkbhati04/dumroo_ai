@@ -10,7 +10,7 @@ const actions={
   refunds:'Submitted a refund breakdown'
 };
 const statuses={
-  open:'Working',running:'Working',pass:'Verified',fail:'Rejected',
+  waiting:'Needs input',open:'Working',running:'Working',pass:'Verified',fail:'Rejected',
   completed:'Completed',cancelled:'Cancelled',failed:'Failed',interrupted:'Interrupted'
 };
 
@@ -66,6 +66,14 @@ function teamCards(run){
   const auditors=run.jobs.filter(job=>job.skill==='audit');
   let attempt=-1;
   for(const event of run.events){
+    if(event.title==='Selected · reconcile' && workers[attempt+1]){
+      cards.get(workers[attempt+1].agent).events.push(event);
+      continue;
+    }
+    if(event.title==='Selected · audit' && auditors[attempt+1]){
+      cards.get(auditors[attempt+1].agent).events.push(event);
+      continue;
+    }
     if(event.title==='Signed assignments')attempt++;
     const worker=workers[attempt];
     const auditor=auditors[attempt];

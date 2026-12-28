@@ -85,7 +85,10 @@ def test_shared_gemini_is_opt_in_and_isolated(monkeypatch,failure):
         assert 'S1' not in str(json) and 'test-placeholder' not in str(json)
         text=json['contents'][0]['parts'][0]['text']
         seen.append((id(client),text))
-        result={'finishReason':'STOP','content':{'parts':[{'text':classify(text)}]}}
+        answer = classify(text)
+        if 'responseSchema' in json['generationConfig']:
+            answer = '{"intent":"reconcile","refunds":false,"pending":false,"compare_reports":false}'
+        result={'finishReason':'STOP','content':{'parts':[{'text':answer}]}}
         return httpx.Response(200,request=httpx.Request('POST',url),
                               json={'candidates':[] if failure else [result]})
     monkeypatch.setattr(httpx.AsyncClient,'post',post)

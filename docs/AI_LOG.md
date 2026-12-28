@@ -55,3 +55,11 @@ Codex added a run view that groups signed workflow steps by participant. It uses
 ## Agent card stacks
 
 Codex moved the run timeline into participant work logs and grouped cards into stacks of up to four. Run-wide events sit with the coordinator and specialist outcomes sit with the relevant assignment.
+
+## Planning and allocation
+
+Codex implemented structured goal analysis, bounded ledger plans, clarification and independent team selection. An initial integration test exposed a missing provider skip explanation during pair selection. Restoring it brought the suite to 48 passing tests with configuration tests excluded. Chrome verified clarification, the plan and score breakdown. Gemini responses were simulated.
+
+## Finalization and deployment prep
+
+Codex produced `docs/PROPOSAL.md`/`.pdf`, `docs/help_doc.md`/`.pdf`, `docs/Relay_submission.pdf`, `Dockerfile`, `.dockerignore`, `backend/hosted.py`, and `tests/test_hosted.py`. Antigravity verified all 49 non-config tests (`python -m pytest -q --ignore=tests/test_config.py`), removed leftover draft phrasing in `docs/ARCHITECTURE.md`, `docs/COLLABORATION.md`, and `docs/SECURITY.md`, added live deployment and deliverable links to `README.md`, and updated `HANDOFF.md`. Required AI disclosures remain in this log, `docs/PROPOSAL.md`/`.pdf`, and `docs/Relay_submission.pdf`. Docker was not installed locally, so container build remains unverified on this machine.

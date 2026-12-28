@@ -87,13 +87,38 @@ The shared gateway uses a local naive Bayes intent classifier trained on embedde
 
 Optional local model mode reads `DUMROO_LOCAL_MODEL` at startup and sends task instructions to a user-managed chat endpoint on loopback port 11434 at `/api/chat`. Leave it unset for offline operation. The adapter contract was tested with a stub. A timeout, transport error or invalid label triggers the offline classifier. The timeline records the mode used. An explicit unsupported decision stops the task. No model download or cloud API key is required.
 
+### Task planning and selection
+
+Try **Reconcile sales and itemize refunds**. Open **Run history → Execution plan** and expand the specialist cards for selection scores. A vague goal such as **testing task 1** pauses the task. Select a clarification to resume locally on the same ledger. Explicit pending summaries require a permitted auditor. A previous-report comparison requires the same coordinator and ledger with a prior verified report.
+
+[Planning](backend/planning.py) translates structured goals into a bounded ledger workflow. [Selection](backend/selection.py) ranks eligible independent pairs using the [selection policy](docs/TRUST.md).
+
 ### Shared Gemini connection
 
 For a new checkout, copy [.env.example](.env.example) to `.env` beside `server.py` if no local file exists. Enter the key after `GEMINI_API_KEY=` in that private file. Leave it blank to use the offline classifier. The default Gemini model is `gemini-3.1-flash-lite`.
 
 Restart with `python server.py` after changing the file. Existing process variables take precedence. For a one-session key override, start with `python server.py --gemini` and enter it at the hidden prompt. Only the server launcher reads the root file, so running the tests does not load your saved key. Never share `.env` or include it in an archive.
 
-Select **Use Gemini for this run** on a sales task to allow sending the goal and specialist instructions to Google. Use synthetic goals only. The checkbox starts unchecked. Each model request contains one instruction. The service sends no ledger, agent profile, stored memory or inbox. The coordinator and specialists share one HTTP client, two concurrent slots and up to five classifications per run. Quota and billing depend on the configured account. Attack lab exercises do not use Gemini. Invalid responses and timeouts fall back to the offline classifier and appear in Activity. The model cannot change permissions, choose a score or approve a result. Tests use simulated Gemini replies.
+Select **Use Gemini for this run** on a sales task to allow sending the goal and specialist instructions to Google. Use synthetic goals only. The checkbox starts unchecked. Each model request contains one instruction. The service sends no ledger, agent profile, stored memory or inbox. The coordinator and specialists share one HTTP client, two concurrent slots and one planning request and up to four specialist classifications per run. Quota and billing depend on the configured account. Attack lab exercises do not use Gemini. Invalid responses and timeouts fall back to the offline classifier and appear in agent work logs. The model cannot change permissions, choose a score or approve a result. Tests use simulated Gemini replies.
+
+## Live deployment
+
+Build the provided [Dockerfile](Dockerfile) and run one Uvicorn worker using `backend.hosted:create_app` behind HTTPS with persistent storage mounted at `RELAY_DATA_DIR`.
+
+```powershell
+docker build -t relay-app .
+docker run -d --name relay `
+  -e RELAY_HOST=relay.example.org `
+  -e RELAY_DATA_DIR=/data `
+  -v relay-data:/data `
+  -p 127.0.0.1:8000:8000 `
+  relay-app
+```
+
+- Set `RELAY_HOST` to your bare DNS hostname (no protocol or path). It configures `TrustedHostMiddleware`, `Origin` checks and `Secure` session cookies.
+- Mount a persistent volume at `RELAY_DATA_DIR` (`/data/mesh.db`). Keep `--workers 1` because active runs execute in-process.
+- Terminate HTTPS in front of port `8000` (for example Caddy, Nginx, or your host's TLS proxy) and monitor `/healthz`.
+- Set `GEMINI_API_KEY` only as a server secret if optional Gemini mode is enabled.
 
 ## Start here
 

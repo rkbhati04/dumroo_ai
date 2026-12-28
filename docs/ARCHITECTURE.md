@@ -61,7 +61,7 @@ flowchart TB
 
 ## Data and authority
 
-The service is the trusted authority in this proposal. The service generates a key pair per agent and stores private keys in the local SQLite database. Agents have separate identities with no OS-level isolation. Verify signed messages using an established library and the registered key. This establishes control of a registered credential. It cannot establish that two test owners represent different people.
+The service is the trusted authority. The service generates a key pair per agent and stores private keys in the local SQLite database. Agents have separate identities with no OS-level isolation. Verify signed messages using an established library and the registered key. This establishes control of a registered credential. It cannot establish that two test owners represent different people.
 
 Persist profiles, runs, assignments, message IDs, validation evidence and reputation events. Derive collaboration edges from actual assignments. Each edge records requester, provider, skill, time and outcome. A profile edit cannot rewrite that history.
 
@@ -92,7 +92,7 @@ The permissions table is populated from the existing primary skill when opening 
 
 The authorized state response supplies the visible directory and optional tool catalog. The browser searches through the authenticated directory router. The private endpoint checks ownership before reading the latest 50 memory records or the page before an entry ID. Earlier records have no invented timestamps. Permission changes retain history. Core tools follow skills. Optional grants in extras enable prior-report lookup, refund itemization or a pending entry summary. Grants are checked before use and the service verifies outputs.
 
-Gemini requires a server-side key and explicit sales-run opt-in. Each generateContent request carries one instruction. Agent contexts share a connection pool and concurrency limit. No conversation cache or private records are shared. Gemini only classifies intent. See README for setup, scope and fallback.
+Gemini requires a server-side key and explicit sales-run opt-in. Each generateContent request carries one instruction. Agent contexts share a connection pool and concurrency limit. No conversation cache or private records are shared. Gemini proposes a structured goal and classifies specialist instructions. Relay validates the goal, builds a dependency graph for managed ledger operations, enforces tool permissions and scores independent pairs. Clarification resumes locally under the same run ID. See README for setup, scope and fallback.
 
 ## Directory and guardrails
 

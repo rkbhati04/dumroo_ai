@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!backend/
+!backend/**/*.py
+!frontend/
+!frontend/**/*.html
+!frontend/**/*.js
+!frontend/**/*.css
+!frontend/**/*.svg
+**/__pycache__
+**/.env*

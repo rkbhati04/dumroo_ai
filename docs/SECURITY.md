@@ -1,10 +1,10 @@
 ﻿# Threat model and acceptance tests
 
-The proposed service trusts its registry, operator, task store and deterministic verifier. Agents may lie about names, skills, review quality or results. Use only local test identities and synthetic fixtures. Keep the demonstrations isolated and resettable.
+Relay trusts its registry, operator, task store and deterministic verifier. Agents may lie about names, skills, review quality or results. Use only local test identities and synthetic fixtures. Keep the demonstrations isolated and resettable.
 
 ## Three required attack demonstrations
 
-Each scenario should have an independent entry point, known starting state and visible before/after evidence. See [independent commands](../README.md#verify-and-reproduce).
+Each scenario has an independent entry point, known starting state and visible before/after evidence. See [independent commands](../README.md#verify-and-reproduce).
 
 | Scenario | Controlled input | Expected response | Expected reputation |
 | --- | --- | --- | --- |

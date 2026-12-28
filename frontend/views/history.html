@@ -2,6 +2,17 @@
  <section id="runDetail" aria-labelledby="runName">
   <div class="row"><h2 id="runName">Task details</h2><span class="chip" id="status"></span></div>
   <p id="runGoal"></p>
+  <div id="clarify" hidden>
+   <h3>What should the agents do?</h3>
+   <div class="row">
+    <button data-clarify="reconcile">Reconcile sales</button>
+    <button data-clarify="audit">Audit the ledger</button>
+    <button data-clarify="refunds">Itemize refunds</button>
+   </div>
+   <small>Continue locally with the same ledger.</small>
+  </div>
+  <p id="runProblem" role="alert" hidden></p>
+  <details id="runPlan" hidden><summary>Execution plan</summary><ol></ol></details>
   <section id="collaboration" aria-labelledby="collaborationLabel" hidden>
    <div class="row collaborationHeading">
     <h3 id="collaborationLabel">Agent collaboration</h3>

@@ -69,7 +69,7 @@ class Task(BaseModel, extra='forbid'):
     refund: int = Field(default=300,ge=1,le=10000000)
 
 
-def build(path=':memory:', delay=1):
+def build(path=':memory:', delay=1, *, public_host=None):
     n = Engine(path, delay)
     pending = {}
     budgets = RequestBudgets()
@@ -92,12 +92,20 @@ def build(path=':memory:', delay=1):
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(BodyLimit)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','testserver'])
+    hosts = [public_host] if public_host else ['localhost', '127.0.0.1', 'testserver']
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+    @app.get('/healthz')
+    async def health():
+        n.db.execute('SELECT 1')
+        return {'status': 'ok'}
     templates = Jinja2Templates(directory=str(FRONTEND))
     app.mount('/static', StaticFiles(directory=FRONTEND/'static'), name='static')
 
     @app.middleware('http')
     async def local_request(request: Request, call_next):
+        if public_host and request.method == 'POST' and request.headers.get('origin') != 'https://' + public_host:
+            return JSONResponse({'detail': 'Invalid origin'}, status_code=403)
         if request.method != 'GET' and request.headers.get('x-mesh') != '1':
             return JSONResponse({'detail': 'Missing request header'}, status_code=403)
         response = await call_next(request)
@@ -132,7 +140,7 @@ def build(path=':memory:', delay=1):
         if register:
             with n.db:
                 n.seed(owner)
-        response.set_cookie('session',token,httponly=True,samesite='strict',max_age=28800)
+        response.set_cookie('session',token,httponly=True,secure=bool(public_host),samesite='strict',max_age=28800)
         return {'owner':owner}
 
     @app.post('/api/login')
@@ -219,10 +227,32 @@ def build(path=':memory:', delay=1):
         rows = (fixture(data.refund) if data.records is None else
                 [[e.code, e.kind, e.status, e.amount] for e in data.records])
         run = n.start(owner, data.lead, data.scenario, data.goal, data.reported, rows)
-        task = asyncio.create_task(n.execute(run, data.gemini))
+        return schedule(run, data.gemini)
+
+    def schedule(run, gemini):
+        task = asyncio.create_task(n.execute(run, gemini))
         pending[run] = task
-        task.add_done_callback(lambda _:pending.pop(run,None))
+        def done(finished):
+            if pending.get(run) is finished:
+                pending.pop(run)
+        task.add_done_callback(done)
         return dict(id=run)
+
+    @app.post('/api/runs/{run}/clarify/{choice}')
+    async def clarify(run: str, choice: Literal['reconcile', 'audit', 'refunds'], owner=Depends(operator)):
+        previous = n.get(run)
+        require(previous['owner'] == owner and previous['state'] == 'waiting', 'Run unavailable')
+        lead = n.owned(owner, previous['lead'])
+        require(lead['active'] and 'coordinate' in lead['skills'], 'Coordinator unavailable')
+        require(not n.rows("SELECT 1 FROM runs WHERE owner=? AND state='running'", owner),
+                'Stop the current run first')
+        reserve(owner, 'run')
+        goal = {'reconcile': 'Reconcile daily sales', 'audit': 'Audit ledger entries',
+                'refunds': 'Reconcile sales and itemize refunds'}[choice]
+        with n.db:
+            n.db.execute("UPDATE runs SET state='running',goal=? WHERE id=?", (goal, run))
+            n.event(run, 'Goal clarified', goal)
+        return schedule(run, False)
 
     def cancel(run,reason):
         n.close(run,'cancelled',reason)

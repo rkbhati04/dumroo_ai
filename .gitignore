@@ -10,3 +10,11 @@ __pycache__/
 
 /HANDOFF.md
 /CONTEXT.md
+
+# Local-only documents and exports
+/handoff_diff.txt
+/docs/PROPOSAL.md
+/docs/PROPOSAL.pdf
+/docs/help_doc.md
+/docs/help_doc.pdf
+/docs/Relay_submission.pdf

@@ -6,6 +6,9 @@ import logging
 
 from .agents import Coordinator, Reconciler, Auditor
 from .gateway import Gateway
+from .planning import task_graph
+from .agents.tools import OPTIONS
+from .selection import rank_for_task
 from .memory import prior_outcome
 from .checks import expected, check, version, verify_exchange, fixture
 from .common import uid, require, Refused
@@ -97,7 +100,7 @@ class Engine(Registry):
         self.db.execute('UPDATE runs SET report=? WHERE id=?',(json.dumps(report),run))
         return rejected==len(packets), report['summary']
 
-    def choose(self,r,skill,attempt,excluded,independent=None):
+    def choose(self,r,skill,attempt,excluded,graph):
         run = r['id']
         if r['scenario']=='bad-work':
             lab = self.lab(run)
@@ -106,21 +109,36 @@ class Engine(Registry):
             pool = [lab[k] for k in ('Decoy','Backup','Witness')]
         else:
             pool = self.peers(r['owner'])
-        ranked, blocked = self.rank(pool,r['lead'],skill,excluded,independent)
-        reasons = ', '.join(f"{a['name']} {a['score']:.2f} ({a['successes']} pass, {a['failures']} fail)"
+        eligible, blocked = self.rank(pool, r['lead'], skill, excluded)
+        ranked = rank_for_task(self, eligible, blocked, r['lead'], skill, graph)
+        reasons = ', '.join(f"{a['name']} {a['selection']:.2f} (trust {a['score']:.2f})"
                             for a in ranked)
-        self.event(run,'Discovery · '+skill, (reasons or 'No match')+
-                   '. Ties use load then ID. Excluded: '+(', '.join(blocked) or 'none'))
+        self.event(run, 'Discovery · '+skill, (reasons or 'No match')+
+                   '. Excluded: '+(', '.join(blocked) or 'none'))
         return ranked
 
-    def team(self, r, attempt, excluded):
-        for worker in self.choose(r, 'reconcile', attempt, excluded):
-            auditors = self.choose(r, 'audit', attempt, excluded, worker['owner'])
-            if auditors:
-                return worker, auditors[0]
-            self.event(r['id'], 'Provider skipped',
-                       worker['name'] + ' has no available independent auditor.', 'warn')
-        return None, None
+    def team(self, r, attempt, excluded, graph):
+        workers = self.choose(r, 'reconcile', attempt, excluded, graph)
+        auditors = self.choose(r, 'audit', attempt, excluded, graph)
+        pair = None
+        best = -1
+        for worker in workers:
+            auditor = next((a for a in auditors if a['owner'] != worker['owner']), None)
+            if not auditor:
+                self.event(r['id'], 'Provider skipped',
+                           worker['name']+' has no available independent auditor.', 'warn')
+                continue
+            score = worker['selection'] + auditor['selection']
+            if score > best:
+                pair = worker, auditor
+                best = score
+        if not pair:
+            return None, None
+        for agent, skill in zip(pair, ('reconcile', 'audit')):
+            factors = ', '.join(f'{name} {points:.2f}' for name, points in agent['factors'].items())
+            self.event(r['id'], 'Selected · '+skill,
+                       f"{agent['name']} · {agent['selection']:.2f}/100 · "+factors)
+        return pair
 
     def exchange(self, job, action, data, reverse=False):
         sender, recipient = job['agent'], job['lead']
@@ -137,10 +155,19 @@ class Engine(Registry):
         self.db.execute('INSERT INTO deliveries VALUES(?,?)', (job['id'], action))
         return json.loads(json.dumps(packet[0]['payload']['data']))
 
-    def follow_up(self, r, lead, calculator, job, result, records, truth):
+    def follow_up(self, r, lead, calculator, job, result, records, truth, graph):
         prior = (prior_outcome(self, r['owner'], r['lead'], job['version'])
                  if r['scenario'] == 'sales' and 'compare_reports' in self.profile(r['lead'])['extras'] else None)
         decision = lead.follow_up(result, r['reported'], prior)
+        extra = {}
+        if 'compare_reports' in graph:
+            require(prior, 'Previous report unavailable')
+            extra['previous'] = prior.model_dump()
+            self.event(r['id'], 'Reports compared', f'Previous reported sales ₹{prior.reported:,}.')
+        if 'refunds' in graph:
+            decision = 'inspect_refunds'
+        elif 'compare_reports' in graph:
+            return extra
         if decision == 'match':
             self.event(r['id'], 'Totals match', 'No additional explanation needed.')
             return {}
@@ -162,7 +189,7 @@ class Engine(Registry):
         self.event(r['id'], 'Refund breakdown verified',
                    f"Gap ₹{request.difference:,}. Checked {len(refunds)} settled refunds "
                    f"worth ₹{breakdown.total:,} against the original ledger.")
-        return dict(breakdown=breakdown.model_dump())
+        return dict(extra, breakdown=breakdown.model_dump())
 
     def replay(self, r, worker, before):
         """Compare the same available peers on both sides of one verified outcome."""
@@ -203,23 +230,36 @@ class Engine(Registry):
         lead = Coordinator()
         decisions = Decisions(self.gateway, gemini and r['scenario'] == 'sales')
         try:
-            intent = await lead.plan(r['goal'], decisions)
+            goal = await lead.plan(r['goal'], decisions)
         finally:
             if decisions.modes and self.get(run)['state'] == 'running':
                 with self.db:
                     self.event(run, 'Goal interpretation', decisions.modes[0])
         self.active(run)
+        if goal.intent == 'clarify':
+            self.close(run, 'waiting', 'Choose what you want the agents to do.')
+            return
+        intent = goal.intent
+        graph = task_graph(goal)
         records = json.loads(r['records'])
         v = version(records)
         with self.db:
-            self.event(run,'Plan · '+intent,'Reconcile settled entries and commission an independent audit. Input '+v[:10])
+            steps = ['Calculate sales and independently audit the ledger', 'Verify both results']
+            steps.extend(OPTIONS[key][1] for key in graph if key in OPTIONS)
+            steps.append('Publish report')
+            self.event(run, 'Plan · '+intent, ' → '.join(steps))
+        if goal.compare_reports:
+            require('compare_reports' in self.profile(r['lead'])['extras'],
+                    'Approve Compare previous reports for the coordinator.')
+            require(prior_outcome(self, r['owner'], r['lead'], v),
+                    'A previous verified report for this ledger is required.')
         excluded = set()
         for attempt in range(2):
             await asyncio.sleep(self.delay)
             self.active(run)
             with self.db:
-                worker, auditor = self.team(r, attempt, excluded)
-            require(worker and auditor, 'No eligible independent team. Report withheld.')
+                worker, auditor = self.team(r, attempt, excluded, graph)
+            require(worker and auditor, 'No independent team with the required tools. See discovery details.')
             with self.db:
                 jobs = [self.assign(run, worker['id'], v, 'reconcile'),
                         self.assign(run, auditor['id'], v, 'audit')]
@@ -252,7 +292,7 @@ class Engine(Registry):
             with self.db:
                 ok, audited, truth = check(records,result,verdict)
                 if ok and audited:
-                    extra = self.follow_up(r, lead, calculator, jobs[0], result, records, truth)
+                    extra = self.follow_up(r, lead, calculator, jobs[0], result, records, truth, graph)
                     if 'pending' in self.profile(jobs[1]['agent'])['extras']:
                         pending = audit.pending(inputs[1])
                         expected_pending = {records[i][0]: records[i][3]
@@ -269,6 +309,9 @@ class Engine(Registry):
                         excluded.add(a['id'])
                 self.replay(r,worker,previous)
                 if ok and audited:
+                    outputs = {'refunds': 'breakdown', 'pending': 'pending', 'compare_reports': 'previous'}
+                    require(all(outputs[key] in extra for key in graph['report'] if key in outputs),
+                            'Incomplete task plan')
                     report = lead.report(result,r['reported'])
                     report.update(extra)
                     require(report['net']==truth['net'] and report['difference']==r['reported']-truth['net'],

@@ -49,5 +49,5 @@ Every message carries a unique ID, run ID, assignment ID where applicable, sende
 | Audit verdict | Independent calculation, differences and decision |
 | Stop | Authorized operator, run and timestamp |
 
-Keep model judgment separate from deterministic checks. A candidate model role is mapping a plain-language goal to required skills and explaining tradeoffs. The shared gateway uses a small offline classifier by default. This example validates structured arithmetic and evidence only. It does not establish correctness for arbitrary prose.
+Keep model judgment separate from deterministic checks. The shared gateway uses a small offline classifier by default, with optional Gemini goal interpretation and specialist instruction classification. This example validates structured arithmetic and evidence only. It does not establish correctness for arbitrary prose.
 

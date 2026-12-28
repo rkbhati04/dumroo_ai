@@ -3,9 +3,9 @@
 ## Selection policy
 
 1. Request a specific skill and required actions. Filter by registered identity, active status, supported skill, permissions, availability and independence constraints. Exclude the requester and previously failed providers for this run.
-2. Rank eligible agents using verified history for the requested skill. Do not transfer reputation across skills.
-3. Break ties by fewer active assignments, then stable agent ID for reproducibility. Record the candidate list, exclusions, score inputs and winning reason.
-4. Try providers in rank order until an independent auditor qualifies. Record skipped providers and the reason. If nobody qualifies, explain the missing capability or permission. Never silently widen access.
+2. Score each eligible candidate out of 100. An exact skill match earns 30 points. Skill trust contributes up to 25. Each credited pass contributes 1.5 up to 15. Approved tools contribute 15, reduced to 10 for a general reconciliation without optional refund itemization. Required tools are mandatory. Availability contributes 10 divided by one plus active jobs for this skill. Distinct verified ledgers completed with this coordinator contribute up to 5 points.
+3. Rank candidates by selection score, then fewer active assignments and stable ID. Pair each provider with the highest-ranked auditor from another owner. Select the pair with the highest combined score. Equal totals favor the earlier provider.
+4. Record excluded candidates, provider skips and the selected score components. Selection points are specific to this run. Trust replay shows the separate skill reputation ranking.
 
 ## Skill score
 
