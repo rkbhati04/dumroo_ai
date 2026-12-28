@@ -1,0 +1,19 @@
+# AI assistance log
+
+| Stage | AI contribution | Review and evidence |
+| --- | --- | --- |
+| Brief comparison | ChatGPT compared the requirements, scoring criteria and scope of the three hackathon briefs | [Requirements](REQUIREMENTS.md) |
+| Technical concepts | ChatGPT explained discovery, identity verification and work validation | [Context](../CONTEXT.md) |
+| Design | Codex drafted the ledger task, score, test cases and architecture | [Architecture](ARCHITECTURE.md) |
+| Development | Codex wrote the Python service, classifier, agent tools, dashboard, tests and documentation | Local automated and browser checks described in [handoff](../HANDOFF.md) |
+| Corrections | A test imported the denial exception from the wrong module. Printing rupee and arrow symbols failed in a Windows console. An API test initially ran the task too fast to interrupt reliably. | Fixed the import, escaped console-only output and extended the test execution window. A separate test stops work after assignments open. All 17 tests passed. |
+
+The service also checks an auditor's verdict against the original records. A second agent can make mistakes. The optional model adapter has a mocked test only. No hosted model was used for runtime verification.
+
+## 28 December development
+
+Codex implemented ranked pair search, repeated-success limits, scoped delivery checks, private prior-report lookup, discrepancy follow-ups, custom synthetic rows and run-specific Stop controls. The original search stopped on an owner conflict and the previous score counted repeated passes. Regression tests cover both corrections, changed work and failed assignments. A Windows shell encoding issue replaced rupee symbols in new timeline text with question marks. The affected strings were corrected using UTF-8. Model timeout handling was exercised with a stub.
+
+## Managed skills and delivery drafts
+
+Codex added persistent skill permissions and tests for concurrent owners, revocation and role isolation. Codex also prepared the proposal and captioned walkthrough using synthetic browser captures. The initial PDF render lost its print styling in the app page. Rendering in a separate blank browser page restored the A4 layout. No hosted model was used for agent execution.

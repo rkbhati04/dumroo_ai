@@ -1,0 +1,10 @@
+/.local/
+/.runtime/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.venv/
+
+/HANDOFF.md
+/CONTEXT.md

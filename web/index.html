@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Agent network</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/ui.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="5" d="M3 23 13 6h13L16 23H4m21-8-6 11"/></svg>Relay</div>
+ <nav hidden id="nav"><button data-tab="network" class="chosen">Network</button><button data-tab="agents">Agents</button><button data-tab="lab">Attack lab</button></nav>
+ <div class="side" hidden id="account"><span id="username"></span><button id="logout">Sign out</button></div>
+</header>
+<main id="welcome" hidden>
+ <div><div class="eyebrow">Local agent network</div><h1>Choose a team.<br>Verify the work.</h1>
+ <p>Give a coordinator a goal. Follow the signed assignments, independent checks and trust changes behind the result.</p>
+ <button id="demo" class="primary">Open demo workspace →</button>
+ <small>Fresh test agents and a synthetic ledger. No account needed.</small></div>
+ <form id="login" class="panel stack"><h2>Operator access</h2><p>Use a test account to retain your workspace.</p>
+ <label>Username<input name="name" required minlength="2" maxlength="32" autocomplete="username"></label>
+ <label>Password<input name="password" type="password" required minlength="8" maxlength="128" placeholder="8 characters minimum" autocomplete="current-password"></label>
+ <button class="primary">Sign in</button><button name="create">Create test account</button></form>
+</main>
+<main id="app" hidden>
+ <div class="row heading"><div><div class="eyebrow" id="model"></div><h1 id="title">Network overview</h1></div>
+ <div class="actions"><button id="stop" hidden>Stop execution</button><button class="primary" id="new">+ New agent</button></div></div>
+ <section id="agents" hidden><div id="profiles"></div></section>
+ <section id="lab" hidden>
+ <p>Each exercise creates separate test identities. Your network scores stay unchanged.</p>
+ <div id="attacks">
+ <article class="panel"><b>01 / Identity</b><h2>Impersonation</h2><p>Decoy claims another agent's ID and signs with its own key.</p><button data-run="impersonation">Test identity →</button></article>
+ <article class="panel"><b>02 / Reputation</b><h2>Fake reviews</h2><p>Three extra accounts try to award five stars without an assignment.</p><button data-run="reviews">Test reviews →</button></article>
+ <article class="panel"><b>03 / Validation</b><h2>Bad work</h2><p>A provider omits a refund. Watch the auditor check it and a backup join.</p><button data-run="bad-work">Test recovery →</button></article>
+ </div></section>
+ <div id="workspace">
+ <div class="columns">
+ <div class="left">
+ <section id="network" class="panel map"><div class="row"><h2>Agent network</h2><span id="online"></span></div>
+ <svg id="graph" viewBox="0 0 640 285" role="img" aria-label="Network participants"></svg>
+ <div class="legend"><span>Unassigned</span><span>Working</span><span>Verified</span><span>Rejected</span></div></section>
+ <form class="panel stack" id="task"><div class="row"><h2>Sales reconciliation</h2><span class="chip">Synthetic</span></div>
+ <label>Goal<input name="goal" value="Reconcile daily sales and explain the discrepancy" required maxlength="180"></label>
+ <div class="fields"><label>Coordinator<select name="lead" id="lead"></select></label>
+ <label>Reported ₹<input type="number" name="reported" min="0" max="10000000" required value="2000"></label>
+ <label>Refund ₹<input type="number" name="refund" min="1" max="10000000" required value="300"></label></div>
+ <label class="check"><input type="checkbox" id="custom"> Use my own synthetic ledger</label>
+ <section id="ledgerEditor" hidden>
+ <label for="ledger">Transaction ID, sale or refund, settled or pending, rupees</label>
+ <textarea id="ledger" rows="6" spellcheck="false" maxlength="20000">S1,sale,settled,1200
+S2,sale,settled,800
+S2,sale,settled,800
+R1,refund,settled,300
+S3,sale,pending,500</textarea>
+ <small>Paste up to 250 synthetic rows without a header. Use whole rupees. Exact duplicates count once.</small>
+ </section>
+ <details id="sample"><summary>Inspect sample ledger</summary><p>Settled sales S1 ₹1,200 and S2 ₹800. S2 appears twice. Refund R1 uses the value above. Pending sale S3 is ₹500.</p></details>
+ <button class="primary" id="start">Run task →</button></form>
+ <div class="panel" id="evidence" hidden></div>
+ </div>
+ <aside class="panel"><div class="row"><h2>Activity</h2><span class="chip" id="status">Idle</span></div>
+ <select id="history" aria-label="Run history"></select><div id="result"></div><div id="feed" aria-live="polite"></div></aside>
+ </div></div>
+</main>
+<dialog id="editor"><form class="stack" id="agentForm">
+ <h2>Create an agent</h2>
+ <label>Name<input name="name" required maxlength="32"></label>
+ <label>Purpose<input name="purpose" required maxlength="160" placeholder="What should this agent do?"></label>
+ <label>Skill and approved tool<select name="skill"><option value="reconcile">Reconcile · Ledger calculator</option><option value="audit">Audit · Independent ledger check</option><option value="coordinate">Coordinate · Discover and delegate</option></select></label>
+ <label class="check"><input type="checkbox" name="public"> Allow other local operators to discover this agent</label>
+ <small>Only the selected managed tool and signed messaging are enabled. Use made-up data.</small>
+ <button class="primary">Approve and create</button><button type="button" data-close>Cancel</button></form></dialog>
+<dialog id="access"><form class="stack" id="permissions">
+ <h2 id="accessTitle">Manage skills</h2>
+ <p>Approve each tool this agent can use. Its identity, purpose and past results stay with it.</p>
+ <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
+ <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
+ <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
+ <small>Keep at least one skill. Stop active assignments before editing permissions.</small>
+ <button class="primary">Save permissions</button><button type="button" data-close>Cancel</button>
+</form></dialog>
+<dialog id="private"><div class="stack"><h2>Private workspace</h2><form id="ping" class="stack">
+ <label>Recipient<select id="recipient" name="recipient"></select></label><label>Test message<input required maxlength="300" name="message"></label>
+ <button class="primary">Send signed message</button></form>
+ <div id="messages"></div><button data-close>Close</button></div></dialog>
+<div id="error" role="alert" hidden></div>
+</body></html>
