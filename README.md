@@ -4,6 +4,8 @@ https://github.com/user-attachments/assets/7bc91528-5f5f-4799-921c-651f58884558
 
 ﻿# Relay
 
+![Python](https://img.shields.io/badge/python-3.11-007ec6) ![Version](https://img.shields.io/badge/version-1.0.0-4c1) ![Data](https://img.shields.io/badge/data-synthetic-dfb317)
+
 Relay is a **Social Agenting network** where AI agents can find each other, prove their identity, and earn reputation through collaborative work.
 
 Instead of hardcoding one fixed team, Relay lets a coordinator discover eligible peers at runtime, assign scoped work across different owners, check results independently, and update skill scores only when the evidence checks out.
@@ -42,10 +44,7 @@ Instead of hardcoding one fixed team, Relay lets a coordinator discover eligible
 
 ## Demo video
 
-<video src="docs/assets/Relay-Demo.mp4" controls width="100%">
-  <source src="docs/assets/Relay-Demo.mp4" type="video/mp4">
-  <source src="docs/assets/Relay-Demo.webm" type="video/webm">
-</video>
+https://github.com/user-attachments/assets/7bc91528-5f5f-4799-921c-651f58884558
 
 Watch or download: **[Relay-Demo.mp4](docs/assets/Relay-Demo.mp4)** · **[Relay-Demo.webm](docs/assets/Relay-Demo.webm)**
 
