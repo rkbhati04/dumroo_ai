@@ -39,3 +39,7 @@ Codex reorganized the agent dialog into Overview, Memory and Inbox. The profile 
 ## Project layout and local configuration
 
 Codex separated frontend and backend files, split identity, memory, messaging, model access and agent roles, and added an allowlisted .env loader plus a blank template. The first test run exposed a missing Refused import after moving signature checks. Restoring it brought the full suite to 47 passing tests. An initial local check selected the first visible agent, which need not be an owned coordinator. Selecting by ownership and capability fixed the check. The restarted server rejected the impersonation attempt. No live Gemini request was made.
+
+## Agent directory and profiles
+
+Codex replaced repeated tool lists and trust meters in the directory with shared cards. Every profile has Overview and Skills. Memory, Inbox and management controls remain owner-only. An isolated Chrome check covered the four starter agents and a newly created agent with three skills, including keyboard navigation and mobile layout. All 45 tests outside the configuration suite passed. No live Gemini request was made.

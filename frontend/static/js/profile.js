@@ -2,6 +2,11 @@
 
 const dialog=$('private');
 const tabs=[...$('profileTabs').querySelectorAll('[role=tab]')];
+const skillDescriptions={
+  coordinate:'Finds specialists and assigns the work.',
+  reconcile:'Subtracts settled refunds from sales to find net sales.',
+  audit:'Checks the result with a separate calculation.'
+};
 let session;
 
 function select(tab,focus=false){
@@ -14,13 +19,15 @@ function select(tab,focus=false){
   }
   if(focus)tab.focus();
   dialog.querySelector('.profileBody').scrollTop=0;
-  if(tab!==$('overviewTab')&&!session.loaded&&!session.loading)loadPrivate();
+  if(session.agent.mine && [ $('memoryTab'), $('inboxTab') ].includes(tab)&&!session.loaded&&!session.loading)loadPrivate();
 }
-tabs.forEach((tab,i)=>{
+tabs.forEach(tab=>{
   tab.onclick=()=>select(tab);
   tab.onkeydown=e=>{
-    const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
-    if(next!==undefined){e.preventDefault();select(tabs[next],true)}
+    const visible=tabs.filter(item=>!item.hidden);
+    const i=visible.indexOf(tab), n=visible.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+    if(next!==undefined){e.preventDefault();select(visible[next],true)}
   };
 });
 
@@ -127,7 +134,7 @@ function collaborations(agent){
 dialog.onclose=()=>{
   if(dialog.open)return;
   session=null;
-  for(const id of ['agentSummary','memories','messages','recipient'])$(id).replaceChildren();
+  for(const id of ['agentSummary','profileSkills','memories','messages','recipient'])$(id).replaceChildren();
   $('ping').reset();
   $('memorySearch').value='';
 };
@@ -139,13 +146,20 @@ export function showProfile(agent,section,evidence,labels){
   $('agentStatus').textContent=agent.active?'Active':'Disabled';
   $('agentStatus').classList.toggle('disabled',!agent.active);
   $('agentScope').textContent=(agent.mine?'Your agent':'Peer')+' · '+(agent.public?'Shared':'Workspace only');
-  $('memoryTab').hidden=$('inboxTab').hidden=$('profileTabs').hidden=!agent.mine;
+  $('memoryTab').hidden=$('inboxTab').hidden=!agent.mine;
   const groups=agent.skills.map(skill=>{
     const extras=agent.extras.filter(key=>state.catalog[key]?.[0]===skill).map(key=>state.catalog[key][1]);
-    return '<section class="capability"><h3>'+esc(labels[skill])+'</h3>'+
+    return '<section class="capability"><h3>'+esc(labels[skill]||skill)+'</h3>'+
+      (skillDescriptions[skill]?'<small>'+esc(skillDescriptions[skill])+'</small>':'')+
       [agent.tools[skill],...extras].map(t=>'<span>'+esc(t)+'</span>').join('')+'</section>';
   });
-  $('agentSummary').innerHTML='<p class="purpose">'+esc(agent.purpose)+'</p>'+groups.join('')+evidence;
+  $('agentSummary').innerHTML='<p class="purpose">'+esc(agent.purpose)+'</p>'+evidence;
+  $('profileSkills').innerHTML=groups.join('');
+  if(agent.mine){
+    $('profileSkills').insertAdjacentHTML('beforeend','<button data-access="'+esc(agent.id)+'">Manage tools</button>');
+    $('agentSummary').insertAdjacentHTML('beforeend','<div class="agentActions"><button data-access="'+esc(agent.id)+'">Manage tools</button>'+
+      '<button class="toggleAgent" data-toggle="'+esc(agent.id)+'">'+(agent.active?'Disable':'Enable')+'</button></div>');
+  }
   $('agentSummary').append(collaborations(agent));
   $('agentSummary').insertAdjacentHTML('beforeend','<details><summary>Identity</summary><dl>'+
     '<dt>Agent ID</dt><dd>'+esc(agent.id)+'</dd><dt>Owner ID</dt><dd>'+esc(agent.owner)+

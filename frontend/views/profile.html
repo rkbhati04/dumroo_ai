@@ -3,9 +3,9 @@
  <label>Name<input name="name" required maxlength="32"></label>
  <label>Purpose<input name="purpose" required maxlength="160" placeholder="What should this agent do?"></label>
 <fieldset class="toolset"><legend>Skills and managed tools</legend>
- <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
- <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
- <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
+ <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Find and assign specialists</label>
+ <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Calculate net sales</label>
+ <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Check the result independently</label>
  <div class="optionalTools"></div></fieldset>
  <label class="check"><input type="checkbox" name="public"> Share with other workspaces</label>
  <small>Use synthetic data only.</small>
@@ -14,9 +14,9 @@
  <h2 id="accessTitle">Manage skills and tools</h2>
  <p>Approve each tool this agent can use. Its identity, purpose and past results stay with it.</p>
 <fieldset class="toolset"><legend>Skills and managed tools</legend>
- <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Discover and delegate</label>
- <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Ledger calculator</label>
- <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Independent ledger check</label>
+ <label class="check"><input type="checkbox" name="skill" value="coordinate">Coordinate · Find and assign specialists</label>
+ <label class="check"><input type="checkbox" name="skill" value="reconcile">Reconcile · Calculate net sales</label>
+ <label class="check"><input type="checkbox" name="skill" value="audit">Audit · Check the result independently</label>
  <div class="optionalTools"></div></fieldset>
  <small>Keep at least one skill. Stop active assignments before editing permissions.</small>
  <button class="primary">Save permissions</button><button type="button" data-close>Cancel</button>
@@ -30,11 +30,13 @@
  </div>
  <div id="profileTabs" role="tablist" aria-label="Agent workspace">
   <button role="tab" id="overviewTab" aria-controls="agentSummary">Overview</button>
+  <button role="tab" id="skillsTab" aria-controls="profileSkills">Skills</button>
   <button role="tab" id="memoryTab" aria-controls="personal">Memory</button>
   <button role="tab" id="inboxTab" aria-controls="inbox">Inbox</button>
  </div>
  <div class="profileBody">
   <section id="agentSummary" role="tabpanel" aria-labelledby="overviewTab"></section>
+  <section id="profileSkills" role="tabpanel" aria-labelledby="skillsTab" hidden></section>
   <section id="personal" role="tabpanel" aria-labelledby="memoryTab" hidden>
    <div class="memoryFilters">
     <input id="memorySearch" type="search" aria-label="Search loaded memory" placeholder="Search notes or runs" autocomplete="off">
